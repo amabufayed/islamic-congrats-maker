@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Greeting Cards - Ramadan & Eid</title>
+    <link rel="stylesheet" href="style_en.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="icon" href="../images/favicon.png">
+</head>
+<body>
+    <a href="https://ahmed-abufayed.web.app/" target="_blank" style="text-decoration: none;">
+        <div class="developer-badge">
+            <span class="text">This website was developed</span>
+            <span class="by">by</span>
+            <span class="name">Ahmed Abufayed</span>
+        </div>
+    </a>
+        <button class="dark-mode-toggle" aria-label="Toggle Dark Mode"></button>
+
+
+    <div class="container">
+        <div class="event-buttons">
+            <button id="ramadanBtn" class="event-btn">Ramadan</button>
+            <button id="eidFitrBtn" class="event-btn">Eid al-Fitr</button>
+            <button id="eidAdhaBtn" class="event-btn active">Eid al-Adha</button>
+            <a href="../index.html" class="language-switch">العربية</a>
+        </div>
+
+        <h1>Create Your Greeting Card for Free</h1>
+        <div class="background-selector">
+            <label for="backgroundSelect">Choose a Card Template:</label>
+            <select id="backgroundSelect"></select>
+        </div>
+        <div class="input-section">
+            <label for="nameInput">Name:<span class="required-star">*</span></label>
+            <input type="text" id="name" placeholder="Enter your name here" required>
+            <label for="imageUpload">Image:<span class="required-star">*</span></label>
+            <input type="file" id="imageUpload" accept="image/*" required>
+        </div>
+
+        <div class="card-preview-section">
+            <h2>Card Preview</h2>
+            <canvas id="eidCardCanvas"></canvas>
+        </div>
+
+        <div class="actions-section">
+            <button id="generateCardBtn">Generate Card</button>
+            <div class="action-buttons">
+                <a id="downloadBtn" download="greeting_card.png" style="display: none;">Download Card</a>
+                <button id="shareBtn" style="display: none;">Share Card</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script_en.js"></script>
+</body>
+</html>

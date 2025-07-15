@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بطاقات التهنئة - رمضان و العيد</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="icon" href="images/favicon.png">
+</head>
+<body>
+    <a href="https://ahmed-abufayed.web.app/" target="_blank" style="text-decoration: none;">
+        <div class="developer-badge">
+            <span class="text">تم تطوير هذا الموقع</span>
+            <span class="by">بواسطة</span>
+            <span class="name">أحمد أبوفايد</span>
+        </div>
+    </a>
+        <button class="dark-mode-toggle" aria-label="تبديل الوضع المظلم"></button>
+
+
+    <div class="container">
+        <div class="event-buttons">
+            <button id="ramadanBtn" class="event-btn">شهر رمضان</button>
+            <button id="eidFitrBtn" class="event-btn">عيد الفطر</button>
+            <button id="eidAdhaBtn" class="event-btn active">عيد الأضحى</button>
+            <a href="en/index.html" class="language-switch">English</a>
+        </div>
+
+        <h1>صمم بطاقة التهنئة الخاصة بك مجاناً</h1>
+        <div class="background-selector">
+            <label for="backgroundSelect">اختر قالب التهنئة:</label>
+            <select id="backgroundSelect"></select>
+        </div>
+        <div class="input-section">
+            <label for="nameInput">الاسم:<span class="required-star">*</span></label>
+            <input type="text" id="name" placeholder="أدخل اسمك هنا" required>
+            <label for="imageUpload">الصورة:<span class="required-star">*</span></label>
+            <input type="file" id="imageUpload" accept="image/*" required>
+        </div>
+
+        <div class="card-preview-section">
+            <h2>معاينة البطاقة</h2>
+            <canvas id="eidCardCanvas"></canvas>
+        </div>
+
+        <div class="actions-section">
+            <button id="generateCardBtn">إنشاء البطاقة</button>
+            <div class="action-buttons">
+                <a id="downloadBtn" download="بطاقة_تهنئة_العيد.png" style="display: none;">تحميل البطاقة</a>
+                <button id="shareBtn" style="display: none;">مشاركة البطاقة</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
