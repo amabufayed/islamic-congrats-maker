@@ -11,6 +11,36 @@ document.addEventListener('DOMContentLoaded', () => {
     const eidAdhaBtn = document.getElementById('eidAdhaBtn');
     const backgroundSelect = document.getElementById('backgroundSelect');
 
+    // --- Google Apps Script URL for sending name to sheet ---
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycby3QmQxCOgse-DaAVldDGjdVMgHwHoY-aVRZNJ8h6TpPyVFLevB5tbdflp1i58PMzlV9Q/exec';
+
+    // Function to send name to Google Sheets
+    async function sendNameToSheet(name) {
+        try {
+            const response = await fetch(WEB_APP_URL, {
+                method: 'POST',
+                mode: 'no-cors', // To avoid CORS issues
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ name: name })
+            });
+            
+            console.log('Name sent successfully!');
+            // Optional: Add success alert here if needed, but keeping it hidden to avoid annoyance
+            
+        } catch (error) {
+            console.error('Error sending name:', error);
+            // Don't stop the process, but show a warning
+            Swal.fire({
+                icon: 'warning',
+                title: 'Alert',
+                text: 'An error occurred while saving the name, but the card was generated successfully.',
+                confirmButtonText: 'OK'
+            });
+        }
+    }
+
     // --- Configuration for background images and settings ---
     const cardConfigs = {
         ramadan: {
@@ -160,7 +190,8 @@ document.addEventListener('DOMContentLoaded', () => {
     downloadBtn.style.display = 'none';
     shareBtn.style.display = 'none';
 
-    generateCardBtn.addEventListener('click', () => {
+    // Modified event listener for generateCardBtn to be async and send name
+    generateCardBtn.addEventListener('click', async () => {
         const name = nameInput.value.trim();
         const imageFile = imageUpload.files[0];
 
@@ -193,6 +224,9 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             return;
         }
+
+        // Send the name to the sheet first
+        await sendNameToSheet(name);
 
         const reader = new FileReader();
         reader.onload = function (event) {
@@ -290,12 +324,8 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         reader.readAsDataURL(imageFile);
     });
-});
 
-document.addEventListener('DOMContentLoaded', () => {
-    // Existing code for card generation, event buttons, etc.
-    
-    // Dark Mode Toggle
+    // Dark Mode Toggle (integrated here)
     const darkModeToggle = document.querySelector('.dark-mode-toggle');
     darkModeToggle.addEventListener('click', () => {
         document.body.classList.toggle('dark-mode');

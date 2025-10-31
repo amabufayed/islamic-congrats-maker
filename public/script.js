@@ -11,6 +11,36 @@ document.addEventListener('DOMContentLoaded', () => {
     const eidAdhaBtn = document.getElementById('eidAdhaBtn');
     const backgroundSelect = document.getElementById('backgroundSelect');
 
+    // --- رابط Google Apps Script لإرسال الاسم إلى الشيت ---
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycby3QmQxCOgse-DaAVldDGjdVMgHwHoY-aVRZNJ8h6TpPyVFLevB5tbdflp1i58PMzlV9Q/exec';
+
+    // دالة لإرسال الاسم إلى Google Sheets
+    async function sendNameToSheet(name) {
+        try {
+            const response = await fetch(WEB_APP_URL, {
+                method: 'POST',
+                mode: 'no-cors', // لتجنب مشاكل CORS
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ name: name })
+            });
+            
+            console.log('تم إرسال الاسم بنجاح!');
+            // اختياري: يمكن إضافة تنبيه نجاح هنا، لكنناه مختبئاً لتجنب الإزعاج
+            
+        } catch (error) {
+            console.error('خطأ في إرسال الاسم:', error);
+            // لا توقف العملية، لكن أظهر تنبيهاً
+            Swal.fire({
+                icon: 'warning',
+                title: 'تنبيه',
+                text: 'حدث خطأ في حفظ الاسم، لكن البطاقة تم إنشاؤها بنجاح.',
+                confirmButtonText: 'حسناً'
+            });
+        }
+    }
+
     // --- Configuration for background images and settings ---
     const cardConfigs = {
         ramadan: {
@@ -162,7 +192,8 @@ document.addEventListener('DOMContentLoaded', () => {
     downloadBtn.style.display = 'none';
     shareBtn.style.display = 'none';
 
-    generateCardBtn.addEventListener('click', () => {
+    // تعديل event listener لزر generateCardBtn ليكون async ويرسل الاسم
+    generateCardBtn.addEventListener('click', async () => {
         const name = nameInput.value.trim();
         const imageFile = imageUpload.files[0];
 
@@ -195,6 +226,9 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             return;
         }
+
+        // أرسل الاسم إلى الشيت أولاً
+        await sendNameToSheet(name);
 
         const reader = new FileReader();
         reader.onload = function (event) {
@@ -292,12 +326,8 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         reader.readAsDataURL(imageFile);
     });
-});
 
-document.addEventListener('DOMContentLoaded', () => {
-    // Existing code for card generation, event buttons, etc.
-    
-    // Dark Mode Toggle
+    // Dark Mode Toggle (دمجتها هنا)
     const darkModeToggle = document.querySelector('.dark-mode-toggle');
     darkModeToggle.addEventListener('click', () => {
         document.body.classList.toggle('dark-mode');
