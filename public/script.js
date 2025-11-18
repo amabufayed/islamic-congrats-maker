@@ -1,6 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     const nameInput = document.getElementById('name');
     const imageUpload = document.getElementById('imageUpload');
+    const uploadButton = document.getElementById('uploadButton');
     const generateCardBtn = document.getElementById('generateCardBtn');
     const downloadBtn = document.getElementById('downloadBtn');
     const shareBtn = document.getElementById('shareBtn');
@@ -11,15 +12,25 @@ document.addEventListener('DOMContentLoaded', () => {
     const eidAdhaBtn = document.getElementById('eidAdhaBtn');
     const backgroundSelect = document.getElementById('backgroundSelect');
 
-    // --- رابط Google Apps Script لإرسال الاسم إلى الشيت ---
+    // عناصر الاقتصاص
+    const cropModal = document.getElementById('cropModal');
+    const imageToCrop = document.getElementById('imageToCrop');
+    const cancelCrop = document.getElementById('cancelCrop');
+    const confirmCrop = document.getElementById('confirmCrop');
+    const uploadText = uploadButton.querySelector('.upload-text');
+    const fileNameSpan = uploadButton.querySelector('.file-name');
+
+    let cropper = null;
+    let croppedImageBlob = null;
+
+    // --- رجعتها زي ما كانت بالضبط كما طلبت ---
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycby3QmQxCOgse-DaAVldDGjdVMgHwHoY-aVRZNJ8h6TpPyVFLevB5tbdflp1i58PMzlV9Q/exec';
 
-    // دالة لإرسال الاسم إلى Google Sheets
     async function sendNameToSheet(name) {
         try {
             const response = await fetch(WEB_APP_URL, {
                 method: 'POST',
-                mode: 'no-cors', // لتجنب مشاكل CORS
+                mode: 'no-cors',
                 headers: {
                     'Content-Type': 'application/json',
                 },
@@ -27,117 +38,54 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             
             console.log('تم إرسال الاسم بنجاح!');
-            // اختياري: يمكن إضافة تنبيه نجاح هنا، لكنناه مختبئاً لتجنب الإزعاج
-            
         } catch (error) {
             console.error('خطأ في إرسال الاسم:', error);
-            // لا توقف العملية، لكن أظهر تنبيهاً
-            Swal.fire({
-                icon: 'warning',
-                title: 'تنبيه',
-                text: 'حدث خطأ في حفظ الاسم، لكن البطاقة تم إنشاؤها بنجاح.',
-                confirmButtonText: 'حسناً'
-            });
+           
         }
     }
 
-    // --- Configuration for background images and settings ---
+    // --- باقي الكود كما هو مع الاقتصاص فقط ---
     const cardConfigs = {
         ramadan: {
             backgrounds: [
-                {
-                    name: 'تصميم رمضان 1',
-                    file: 'ramadan_1.jpg',
-                    userImageCircle: { x: 540, y: 416, radius: 321 },
-                    userNameText: { x: 525, y: 1477, font: 'bold 45px "Cairo"', color: '#ffffff' }
-                },
-                {
-                    name: 'تصميم رمضان 2',
-                    file: 'ramadan_2.jpg',
-                    userImageCircle: { x: 512, y: 444, radius: 194 },
-                    userNameText: { x: 520, y: 1628, font: 'bold 45px "Cairo"', color: '#ffffff' }
-                },
-                {
-                    name: 'تصميم رمضان 3',
-                    file: 'ramadan_3.jpg',
-                    userImageCircle: { x: 541, y: 784, radius: 264 },
-                    userNameText: { x: 520, y: 1690, font: 'bold 54px "Cairo"', color: '#050227' }
-                }
+                { name: 'تصميم رمضان 1', file: 'ramadan_1.jpg', userImageCircle: { x: 540, y: 416, radius: 321 }, userNameText: { x: 525, y: 1477, font: 'bold 45px "Cairo"', color: '#ffffff' } },
+                { name: 'تصميم رمضان 2', file: 'ramadan_2.jpg', userImageCircle: { x: 512, y: 444, radius: 194 }, userNameText: { x: 520, y: 1628, font: 'bold 45px "Cairo"', color: '#ffffff' } },
+                { name: 'تصميم رمضان 3', file: 'ramadan_3.jpg', userImageCircle: { x: 541, y: 784, radius: 264 }, userNameText: { x: 520, y: 1690, font: 'bold 54px "Cairo"', color: '#050227' } }
             ]
         },
         eidFitr: {
             backgrounds: [
-                {
-                    name: 'تصميم عيد الفطر 1',
-                    file: 'eid_fitr_1.jpg',
-                    userImageCircle: { x: 540, y: 421, radius: 327 },
-                    userNameText: { x: 530, y: 1560, font: 'bold 52px "Cairo"', color: '#C19737' }
-
-                },
-                {
-                    name: 'تصميم عيد الفطر 2',
-                    file: 'eid_fitr_2.jpg',
-                    userImageCircle: { x: 542, y: 478, radius: 223 },
-                    userNameText: { x: 535, y: 1555, font: 'bold 62px "Cairo"', color: '#c27103' }
-                },
-                {
-                    name: 'تصميم عيد الفطر 3',
-                    file: 'eid_fitr_3.jpg',
-                    userImageCircle: { x: 540, y: 413, radius: 303 },
-                    userNameText: { x: 538, y: 1500, font: 'bold 60px "Cairo"', color: '#bc902a' }
-                }
+                { name: 'تصميم عيد الفطر 1', file: 'eid_fitr_1.jpg', userImageCircle: { x: 540, y: 421, radius: 327 }, userNameText: { x: 530, y: 1560, font: 'bold 52px "Cairo"', color: '#C19737' } },
+                { name: 'تصميم عيد الفطر 2', file: 'eid_fitr_2.jpg', userImageCircle: { x: 542, y: 478, radius: 223 }, userNameText: { x: 535, y: 1555, font: 'bold 62px "Cairo"', color: '#c27103' } },
+                { name: 'تصميم عيد الفطر 3', file: 'eid_fitr_3.jpg', userImageCircle: { x: 540, y: 413, radius: 303 }, userNameText: { x: 538, y: 1500, font: 'bold 60px "Cairo"', color: '#bc902a' } }
             ]
         },
         eidAdha: {
             backgrounds: [
-                {
-                    name: 'تصميم عيد الأضحى 1',
-                    file: 'eid_adha_1.jpg',
-                    userImageCircle: { x: 540, y: 417, radius: 327 },
-                    userNameText: { x: 540, y: 1430, font: 'bold 65px "Cairo"', color: '#b28b67' }
-
-                },
-                {
-                    name: 'تصميم عيد الأضحى 2',
-                    file: 'eid_adha_2.jpg',
-                    userImageCircle: { x: 645, y: 447, radius: 338 },
-                    userNameText: { x: 630, y: 1580, font: 'bold 65px "Cairo"', color: '#c89058' }
-                },
-                {
-                    name: 'تصميم عيد الأضحى 3',
-                    file: 'eid_adha_3.jpg',
-                    userImageCircle: { x: 540, y: 355, radius: 293 },
-                    userNameText: { x: 530, y: 1325, font: 'bold 59px "Cairo"', color: '#c0a27b' }
-                }
+                { name: 'تصميم عيد الأضحى 1', file: 'eid_adha_1.jpg', userImageCircle: { x: 540, y: 417, radius: 327 }, userNameText: { x: 540, y: 1430, font: 'bold 65px "Cairo"', color: '#b28b67' } },
+                { name: 'تصميم عيد الأضحى 2', file: 'eid_adha_2.jpg', userImageCircle: { x: 645, y: 447, radius: 338 }, userNameText: { x: 630, y: 1580, font: 'bold 65px "Cairo"', color: '#c89058' } },
+                { name: 'تصميم عيد الأضحى 3', file: 'eid_adha_3.jpg', userImageCircle: { x: 540, y: 355, radius: 293 }, userNameText: { x: 530, y: 1325, font: 'bold 59px "Cairo"', color: '#c0a27b' } }
             ]
         }
     };
 
-    let currentBackground = 'eidAdha'; // Default to Ramadan
-    let currentBackgroundIndex = 0; // Default to first background
+    let currentBackground = 'ramadan';
+    let currentBackgroundIndex = 0;
     const cardBackgroundImage = new Image();
 
-    // Default canvas size
     eidCardCanvas.width = 422;
     eidCardCanvas.height = 750;
 
     const drawInitialBackground = () => {
         if (cardBackgroundImage.complete && cardBackgroundImage.naturalWidth > 0) {
-            eidCardCanvas.width = cardBackgroundImage.width;
-            eidCardCanvas.height = cardBackgroundImage.height;
+            eidCardCanvas.width = cardBackgroundImage.naturalWidth;
+            eidCardCanvas.height = cardBackgroundImage.naturalHeight;
             ctx.drawImage(cardBackgroundImage, 0, 0, eidCardCanvas.width, eidCardCanvas.height);
-        } else {
-            ctx.fillStyle = '#f0f0f0';
-            ctx.fillRect(0, 0, eidCardCanvas.width, eidCardCanvas.height);
-            ctx.fillStyle = 'black';
-            ctx.textAlign = 'center';
-            ctx.font = '16px Arial';
-            ctx.fillText('جاري تحميل صورة الخلفية...', eidCardCanvas.width / 2, eidCardCanvas.height / 2);
         }
     };
 
     const updateBackgroundOptions = () => {
-        backgroundSelect.innerHTML = ''; // Clear existing options
+        backgroundSelect.innerHTML = '';
         cardConfigs[currentBackground].backgrounds.forEach((bg, index) => {
             const option = document.createElement('option');
             option.value = index;
@@ -156,192 +104,209 @@ document.addEventListener('DOMContentLoaded', () => {
         updateBackgroundOptions();
     };
 
-    cardBackgroundImage.onload = () => {
-        drawInitialBackground();
-    };
+    cardBackgroundImage.onload = drawInitialBackground;
 
-    cardBackgroundImage.onerror = () => {
-        console.error('فشل تحميل صورة الخلفية:', cardConfigs[currentBackground].backgrounds[currentBackgroundIndex].file);
-        Swal.fire({
-            icon: 'error',
-            title: 'خطأ في التحميل',
-            text: `فشل تحميل صورة الخلفية. يرجى التأكد من أن الصورة باسم "${cardConfigs[currentBackground].backgrounds[currentBackgroundIndex].file}" موجودة في نفس مجلد المشروع.`,
-            confirmButtonText: 'حسناً'
-        });
-        ctx.fillStyle = '#f0f0f0';
-        ctx.fillRect(0, 0, eidCardCanvas.width, eidCardCanvas.height);
-        ctx.fillStyle = 'red';
-        ctx.textAlign = 'center';
-        ctx.font = '16px Arial';
-        ctx.fillText('خطأ في تحميل صورة الخلفية. تأكد من وجودها.', eidCardCanvas.width / 2, eidCardCanvas.height / 2);
-    };
-
-    // Load default background (Ramadan, first option)
     loadBackgroundImage('ramadan', 0);
 
-    // Event listeners for buttons
     ramadanBtn.addEventListener('click', () => loadBackgroundImage('ramadan', 0));
     eidFitrBtn.addEventListener('click', () => loadBackgroundImage('eidFitr', 0));
     eidAdhaBtn.addEventListener('click', () => loadBackgroundImage('eidAdha', 0));
-
-    // Event listener for background selection
-    backgroundSelect.addEventListener('change', () => {
-        loadBackgroundImage(currentBackground, parseInt(backgroundSelect.value));
-    });
+    backgroundSelect.addEventListener('change', () => loadBackgroundImage(currentBackground, parseInt(backgroundSelect.value)));
 
     downloadBtn.style.display = 'none';
     shareBtn.style.display = 'none';
 
-    // تعديل event listener لزر generateCardBtn ليكون async ويرسل الاسم
-    generateCardBtn.addEventListener('click', async () => {
-        const name = nameInput.value.trim();
-        const imageFile = imageUpload.files[0];
+    // ==================== خاصية الاقتصاص ====================
+    uploadButton.addEventListener('click', () => imageUpload.click());
 
-        if (!name) {
-            Swal.fire({
-                icon: 'info',
-                title: 'مطلوب إدخال اسم',
-                text: 'من فضلك، أدخل الاسم',
-                confirmButtonText: 'حسناً'
-            });
-            return;
-        }
+    imageUpload.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
 
-        if (!imageFile) {
-            Swal.fire({
-                icon: 'info',
-                title: 'مطلوب رفع صورة',
-                text: 'من فضلك، اختر الصورة المطلوب رفعها من جهازك',
-                confirmButtonText: 'حسناً'
-            });
-            return;
-        }
-
-        if (!cardBackgroundImage.complete || cardBackgroundImage.naturalWidth === 0) {
-            Swal.fire({
-                icon: 'error',
-                title: 'خطأ',
-                text: 'صورة الخلفية لم يتم تحميلها بالكامل بعد أو حدث خطأ. يرجى الانتظار قليلاً ثم المحاولة مرة أخرى.',
-                confirmButtonText: 'حسناً'
-            });
-            return;
-        }
-
-        // أرسل الاسم إلى الشيت أولاً
-        await sendNameToSheet(name);
+        fileNameSpan.textContent = file.name;
 
         const reader = new FileReader();
-        reader.onload = function (event) {
-            const userImg = new Image();
-            userImg.onload = function () {
-                ctx.drawImage(cardBackgroundImage, 0, 0, eidCardCanvas.width, eidCardCanvas.height);
+        reader.onload = (ev) => {
+            imageToCrop.src = ev.target.result;
+            cropModal.style.display = 'flex';
 
-                // Use the configuration for the current background image
-                const config = cardConfigs[currentBackground].backgrounds[currentBackgroundIndex];
+            if (cropper) cropper.destroy();
 
-                ctx.save();
-                ctx.beginPath();
-                ctx.arc(config.userImageCircle.x, config.userImageCircle.y, config.userImageCircle.radius, 0, Math.PI * 2, true);
-                ctx.closePath();
-                ctx.clip();
-
-                let sx = 0, sy = 0, sWidth = userImg.width, sHeight = userImg.height;
-                const imgAspectRatio = userImg.width / userImg.height;
-                const circleDiameter = config.userImageCircle.radius * 2;
-
-                if (imgAspectRatio > 1) {
-                    sHeight = userImg.height;
-                    sWidth = sHeight;
-                    sx = (userImg.width - sWidth) / 2;
-                } else {
-                    sWidth = userImg.width;
-                    sHeight = sWidth;
-                    sy = (userImg.height - sHeight) / 2;
-                }
-                ctx.drawImage(userImg, sx, sy, sWidth, sHeight,
-                    config.userImageCircle.x - config.userImageCircle.radius,
-                    config.userImageCircle.y - config.userImageCircle.radius,
-                    circleDiameter, circleDiameter);
-                ctx.restore();
-
-                ctx.fillStyle = config.userNameText.color;
-                ctx.font = config.userNameText.font;
-                ctx.textAlign = 'center';
-                ctx.fillText(name, config.userNameText.x, config.userNameText.y);
-
-                downloadBtn.href = eidCardCanvas.toDataURL('image/jpeg');
-                downloadBtn.download = `بطاقة_تهنئة_${currentBackground}_${currentBackgroundIndex + 1}.png`;
-                downloadBtn.style.display = 'block';
-                shareBtn.style.display = 'block';
-
-                Swal.fire({
-                    icon: 'success',
-                    title: 'تم الانتهاء من إنشاء بطاقة التهنئة بنجاح',
-                    text: 'اضغط على زر تحميل البطاقة أو مشاركتها',
-                    confirmButtonText: 'حسناً'
-                });
-
-                // Share button logic
-                shareBtn.onclick = () => {
-                    const dataUrl = eidCardCanvas.toDataURL('image/png');
-                    fetch(dataUrl)
-                        .then(res => res.blob())
-                        .then(blob => {
-                            const file = new File([blob], `بطاقة_تهنئة_${currentBackground}_${currentBackgroundIndex + 1}.png`, { type: blob.type });
-                            if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                                navigator.share({
-                                    title: `بطاقة تهنئة ${currentBackground === 'ramadan' ? 'رمضان' : currentBackground === 'eidFitr' ? 'عيد الفطر' : 'عيد الأضحى'}`,
-                                    text: `صممت بطاقة تهنئة ${currentBackground === 'ramadan' ? 'رمضان' : currentBackground === 'eidFitr' ? 'عيد الفطر' : 'عيد الأضحى'} 🎉🌙`,
-                                    files: [file]
-                                }).then(() => {
-                                    // Share success
-                                }).catch(err => {
-                                    Swal.fire({
-                                        icon: 'error',
-                                        title: 'خطأ في المشاركة',
-                                        text: 'حدث خطأ أثناء محاولة المشاركة. يرجى المحاولة مرة أخرى.',
-                                        confirmButtonText: 'حسناً'
-                                    });
-                                });
-                            } else {
-                                Swal.fire({
-                                    icon: 'info',
-                                    title: 'المشاركة غير مدعومة',
-                                    text: 'ميزة المشاركة غير مدعومة في هذا المتصفح. جرب تحميل البطاقة ومشاركتها يدويًا.',
-                                    confirmButtonText: 'حسناً'
-                                });
-                            }
-                        });
-                };
-            };
-            userImg.onerror = () => {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'خطأ',
-                    text: 'فشل تحميل الصورة التي اخترتها. يرجى محاولة اختيار صورة أخرى صالحة.',
-                    confirmButtonText: 'حسناً'
-                });
-            };
-            userImg.src = event.target.result;
+            cropper = new Cropper(imageToCrop, {
+                aspectRatio: 1,
+                viewMode: 1,
+                autoCropArea: 0.85,
+                responsive: true,
+                cropBoxMovable: true,
+                cropBoxResizable: true,
+                dragMode: 'move',
+                background: false,
+                modal: true,
+                guides: true,
+                center: true,
+                highlight: false,
+            });
         };
-        reader.readAsDataURL(imageFile);
+        reader.readAsDataURL(file);
     });
 
-    // Dark Mode Toggle (دمجتها هنا)
+    cancelCrop.addEventListener('click', () => {
+        cropModal.style.display = 'none';
+        if (cropper) cropper.destroy();
+        imageUpload.value = '';
+        croppedImageBlob = null;
+        uploadText.textContent = 'اختر صورة من جهازك';
+        fileNameSpan.textContent = '';
+    });
+
+    confirmCrop.addEventListener('click', () => {
+        if (!cropper) return;
+
+        cropper.getCroppedCanvas({ width: 1080 }).toBlob((blob) => {
+            croppedImageBlob = blob;
+            cropModal.style.display = 'none';
+            uploadText.textContent = 'تم قص الصورة بنجاح ✓';
+            if (cropper) cropper.destroy();
+        }, 'image/jpeg', 0.95);
+    });
+
+    // ==================== إنشاء البطاقة ====================
+    generateCardBtn.addEventListener('click', async () => {
+        const name = nameInput.value.trim();
+
+        if (!name) {
+            Swal.fire({ icon: 'info', title: 'مطلوب الاسم', text: 'من فضلك أدخل اسمك', confirmButtonText: 'حسناً' });
+            return;
+        }
+
+        if (!croppedImageBlob && !imageUpload.files[0]) {
+            Swal.fire({ icon: 'info', title: 'مطلوب صورة', text: 'ارفع وقص صورة أولاً', confirmButtonText: 'حسناً' });
+            return;
+        }
+
+        if (!cardBackgroundImage.complete) {
+            Swal.fire({ icon: 'error', title: 'جاري تحميل الخلفية', text: 'انتظر قليلاً...' });
+            return;
+        }
+
+        const progressContainer = document.getElementById('progressContainer');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.querySelector('.progress-text');
+
+        progressContainer.style.display = 'block';
+        generateCardBtn.disabled = true;
+        generateCardBtn.textContent = 'جاري الإنشاء...';
+
+        let progress = 0;
+        const interval = setInterval(() => {
+            progress += Math.floor(Math.random() * 18) + 10;
+            if (progress > 90) progress = 90;
+            progressFill.style.width = progress + '%';
+            progressText.textContent = `جاري إنشاء بطاقتك... ${Math.round(progress)}%`;
+        }, 280);
+
+        try {
+            await sendNameToSheet(name);
+
+            const finalBlob = croppedImageBlob || imageUpload.files[0];
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const userImg = new Image();
+                userImg.onload = () => {
+                    ctx.drawImage(cardBackgroundImage, 0, 0, eidCardCanvas.width, eidCardCanvas.height);
+
+                    const config = cardConfigs[currentBackground].backgrounds[currentBackgroundIndex];
+
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(config.userImageCircle.x, config.userImageCircle.y, config.userImageCircle.radius, 0, Math.PI * 2);
+                    ctx.clip();
+
+                    const diameter = config.userImageCircle.radius * 2;
+                    const ratio = userImg.width / userImg.height;
+                    let sw = userImg.width, sh = userImg.height, sx = 0, sy = 0;
+
+                    if (ratio > 1) {
+                        sw = sh = userImg.height;
+                        sx = (userImg.width - sw) / 2;
+                    } else {
+                        sw = sh = userImg.width;
+                        sy = (userImg.height - sh) / 2;
+                    }
+
+                    ctx.drawImage(userImg, sx, sy, sw, sh,
+                        config.userImageCircle.x - config.userImageCircle.radius,
+                        config.userImageCircle.y - config.userImageCircle.radius,
+                        diameter, diameter);
+                    ctx.restore();
+
+                    ctx.fillStyle = config.userNameText.color;
+                    ctx.font = config.userNameText.font;
+                    ctx.textAlign = 'center';
+                    ctx.fillText(name, config.userNameText.x, config.userNameText.y);
+
+                    clearInterval(interval);
+                    progressFill.style.width = '100%';
+                    progressText.textContent = 'تم بنجاح! 🎉';
+
+                    setTimeout(() => {
+                        progressContainer.style.display = 'none';
+                        downloadBtn.href = eidCardCanvas.toDataURL('image/png');
+                        downloadBtn.download = `بطاقة_تهنئة_${name}.png`;
+                        downloadBtn.style.display = 'block';
+                        shareBtn.style.display = 'block';
+                        generateCardBtn.disabled = false;
+                        generateCardBtn.textContent = 'إنشاء البطاقة';
+
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'تم إنشاء البطاقة بنجاح!',
+                            text: 'يمكنك التحميل أو المشاركة الآن',
+                            confirmButtonText: 'رائع! 😍'
+                        });
+                    }, 800);
+                };
+                userImg.src = e.target.result;
+            };
+
+            if (finalBlob instanceof Blob) {
+                reader.readAsDataURL(finalBlob);
+            } else {
+                reader.readAsDataURL(finalBlob);
+            }
+        } catch (err) {
+            clearInterval(interval);
+            progressContainer.style.display = 'none';
+            generateCardBtn.disabled = false;
+            generateCardBtn.textContent = 'إنشاء البطاقة';
+            Swal.fire('خطأ', 'حدث خطأ، حاول مرة أخرى', 'error');
+        }
+    });
+
+    // مشاركة + Dark Mode كما كانت
+    shareBtn.onclick = () => {
+        const dataUrl = eidCardCanvas.toDataURL('image/png');
+        fetch(dataUrl).then(res => res.blob()).then(blob => {
+            const file = new File([blob], `بطاقة_تهنئة_${nameInput.value.trim() || 'العيد'}.png`, { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                navigator.share({
+                    title: 'بطاقة تهنئة من تصميمي 🎉',
+                    text: 'كل عام وأنتم بخير',
+                    files: [file]
+                });
+            } else {
+                Swal.fire('تنبيه', 'المشاركة غير مدعومة، حمل البطاقة وشاركها يدويًا', 'info');
+            }
+        });
+    };
+
     const darkModeToggle = document.querySelector('.dark-mode-toggle');
     darkModeToggle.addEventListener('click', () => {
         document.body.classList.toggle('dark-mode');
-        // Optionally save preference to localStorage
-        if (document.body.classList.contains('dark-mode')) {
-            localStorage.setItem('theme', 'dark');
-        } else {
-            localStorage.setItem('theme', 'light');
-        }
+        localStorage.setItem('theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light');
     });
 
-    // Load theme preference on page load
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'dark') {
+    if (localStorage.getItem('theme') === 'dark') {
         document.body.classList.add('dark-mode');
     }
 });

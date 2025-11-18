@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,7 +9,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link rel="icon" href="../images/favicon.png">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" />
 </head>
+
 <body>
     <a href="https://ahmed-abufayed.web.app/" target="_blank" style="text-decoration: none;">
         <div class="developer-badge">
@@ -17,14 +23,14 @@
             <span class="name">Ahmed Abufayed</span>
         </div>
     </a>
-        <button class="dark-mode-toggle" aria-label="Toggle Dark Mode"></button>
+    <button class="dark-mode-toggle" aria-label="Toggle Dark Mode"></button>
 
 
     <div class="container">
         <div class="event-buttons">
-            <button id="ramadanBtn" class="event-btn">Ramadan</button>
+            <button id="ramadanBtn" class="event-btn active">Ramadan</button>
             <button id="eidFitrBtn" class="event-btn">Eid al-Fitr</button>
-            <button id="eidAdhaBtn" class="event-btn active">Eid al-Adha</button>
+            <button id="eidAdhaBtn" class="event-btn ">Eid al-Adha</button>
             <a href="../index.html" class="language-switch">العربية</a>
         </div>
 
@@ -36,15 +42,40 @@
         <div class="input-section">
             <label for="nameInput">Name:<span class="required-star">*</span></label>
             <input type="text" id="name" placeholder="Enter your name here" required>
-            <label for="imageUpload">Image:<span class="required-star">*</span></label>
-            <input type="file" id="imageUpload" accept="image/*" required>
+              <label>Picture:<span class="required-star">*</span></label>
+            
+            <!-- === زر رفع الصور + نافذة الاقتصاص === -->
+            <div class="image-upload-wrapper">
+                <button type="button" class="custom-file-upload" id="uploadButton">
+                    <span class="upload-text">Choose a picture from you device</span>
+                    <span class="file-name"></span>
+                </button>
+                <input type="file" id="imageUpload" accept="image/*" style="display: none;">
+
+                <!-- نافذة الاقتصاص -->
+                <div class="crop-modal" id="cropModal">
+                    <div class="crop-container">
+                        <img id="imageToCrop" src="" alt="صورة للاقتصاص">
+                        <div class="crop-actions">
+                            <button id="cancelCrop" type="button">إلغاء</button>
+                            <button id="confirmCrop" type="button">تأكيد الاقتصاص</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
+    
 
         <div class="card-preview-section">
             <h2>Card Preview</h2>
             <canvas id="eidCardCanvas"></canvas>
         </div>
-
+        <div class="progress-container" id="progressContainer" style="display: none;">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+                <span class="progress-text">Card creating is in progress ... 0%</span>
+            </div>
+        </div>
         <div class="actions-section">
             <button id="generateCardBtn">Generate Card</button>
             <div class="action-buttons">
@@ -53,7 +84,8 @@
             </div>
         </div>
     </div>
-
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
     <script src="script_en.js"></script>
 </body>
+
 </html>

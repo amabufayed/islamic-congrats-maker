@@ -3,13 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>بطاقات التهنئة - رمضان و العيد</title>
+    <title>بطاقات التهنئة - رمضان والعيد</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" />
     <link rel="icon" href="images/favicon.png">
 </head>
 <body>
+
     <a href="https://ahmed-abufayed.web.app/" target="_blank" style="text-decoration: none;">
         <div class="developer-badge">
             <span class="text">تم تطوير هذا الموقع</span>
@@ -17,8 +20,8 @@
             <span class="name">أحمد أبوفايد</span>
         </div>
     </a>
-        <button class="dark-mode-toggle" aria-label="تبديل الوضع المظلم"></button>
 
+    <button class="dark-mode-toggle" aria-label="تبديل الوضع المظلم"></button>
 
     <div class="container">
         <div class="event-buttons">
@@ -29,20 +32,50 @@
         </div>
 
         <h1>صمم بطاقة التهنئة الخاصة بك مجاناً</h1>
+
         <div class="background-selector">
             <label for="backgroundSelect">اختر قالب التهنئة:</label>
             <select id="backgroundSelect"></select>
         </div>
+
         <div class="input-section">
-            <label for="nameInput">الاسم:<span class="required-star">*</span></label>
+            <label for="name">الاسم:<span class="required-star">*</span></label>
             <input type="text" id="name" placeholder="أدخل اسمك هنا" required>
-            <label for="imageUpload">الصورة:<span class="required-star">*</span></label>
-            <input type="file" id="imageUpload" accept="image/*" required>
+
+            <label>الصورة:<span class="required-star">*</span></label>
+            
+            <!-- === زر رفع الصور + نافذة الاقتصاص === -->
+            <div class="image-upload-wrapper">
+                <button type="button" class="custom-file-upload" id="uploadButton">
+                    <span class="upload-text">اختر صورة من جهازك</span>
+                    <span class="file-name"></span>
+                </button>
+                <input type="file" id="imageUpload" accept="image/*" style="display: none;">
+
+                <!-- نافذة الاقتصاص -->
+                <div class="crop-modal" id="cropModal">
+                    <div class="crop-container">
+                        <img id="imageToCrop" src="" alt="صورة للاقتصاص">
+                        <div class="crop-actions">
+                            <button id="cancelCrop" type="button">إلغاء</button>
+                            <button id="confirmCrop" type="button">تأكيد الاقتصاص</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div class="card-preview-section">
             <h2>معاينة البطاقة</h2>
             <canvas id="eidCardCanvas"></canvas>
+        </div>
+
+        <!-- شريط التحميل -->
+        <div class="progress-container" id="progressContainer" style="display: none;">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+                <span class="progress-text">جاري إنشاء بطاقتك الرائعة... 0%</span>
+            </div>
         </div>
 
         <div class="actions-section">
@@ -54,6 +87,8 @@
         </div>
     </div>
 
+    <!-- Cropper.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

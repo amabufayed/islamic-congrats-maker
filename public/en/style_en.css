@@ -461,3 +461,237 @@ body.dark-mode .dark-mode-toggle::before {
         padding: 10px;
     }
 }
+.progress-container {
+    margin: 25px 0;
+    width: 100%;
+}
+
+.progress-bar {
+    position: relative;
+    height: 50px;
+    background-color: #e0e0e0;
+    border-radius: 25px;
+    overflow: hidden;
+    box-shadow: inset 0 2px 8px rgba(0,0,0,0.1);
+    border: 3px solid #cf9f3d;
+}
+
+body.dark-mode .progress-bar {
+    background-color: #4b5563;
+    border-color: #f59e0b;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #cf9f3d, #f59e0b, #fbbf24);
+    border-radius: 25px;
+    transition: width 0.4s ease;
+    position: relative;
+}
+
+.progress-fill::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(45deg, 
+        rgba(255,255,255,0.2) 25%, 
+        transparent 25%, transparent 50%, 
+        rgba(255,255,255,0.2) 50%, 
+        rgba(255,255,255,0.2) 75%, 
+        transparent 75%, transparent);
+    background-size: 50px 50px;
+    animation: progress-shine 2s linear infinite;
+}
+
+@keyframes progress-shine {
+    0% { transform: translateX(-50px); }
+    100% { transform: translateX(50px); }
+}
+
+.progress-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    font-weight: bold;
+    font-size: 16px;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.7);
+    z-index: 2;
+    width: 100%;
+    text-align: center;
+}
+
+body.dark-mode .progress-text {
+    color: #fff;
+    text-shadow: 1px 1px 5px #000;
+}
+.image-upload-wrapper {
+    position: relative;
+}
+
+.crop-modal {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.95);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    flex-direction: column;
+}
+
+.crop-container {
+    width: 100%;
+    max-width: 500px;
+    background: #fff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+#imageToCrop {
+    max-width: 100%;
+    display: block;
+}
+
+.crop-actions {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px;
+    background: #f8f8f8;
+    gap: 10px;
+}
+
+.crop-actions button {
+    flex: 1;
+    padding: 12px;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+#cancelCrop {
+    background: #ccc;
+    color: #333;
+}
+
+#confirmCrop {
+    background: linear-gradient(135deg, #cf9f3d, #e4cc87);
+    color: white;
+}
+
+body.dark-mode #confirmCrop {
+    background: linear-gradient(135deg, #f59e0b, #fbbf24);
+}
+
+
+/* ====================== رفع الصور + الاقتصاص ====================== */
+.image-upload-wrapper {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+#uploadButton {
+    width: 100%;
+    padding: 14px 26px;
+    font-size: 16px;
+    font-weight: bold;
+    font-family: 'Cairo', sans-serif;
+    border-radius: 30px;
+    background: linear-gradient(135deg, #cf9f3d, #e4cc87);
+    color: #fff;
+    cursor: pointer;
+    border: none;
+    text-align: center;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+body.dark-mode #uploadButton {
+    background: linear-gradient(135deg, #f59e0b, #fbbf24);
+}
+
+#uploadButton:hover {
+    background: linear-gradient(135deg, #e4cc87, #cf9f3d);
+    transform: translateY(-2px);
+}
+
+.file-name {
+    font-size: 14px;
+    color: #fff;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    max-width: 60%;
+}
+
+/* نافذة الاقتصاص */
+.crop-modal {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.97);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+    flex-direction: column;
+    display: none;
+}
+
+.crop-container {
+    width: 100%;
+    max-width: 460px;
+    background: #fff;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+}
+
+#imageToCrop {
+    display: block;
+    max-width: 100%;
+}
+
+.crop-actions {
+    display: flex;
+    gap: 12px;
+    padding: 16px;
+    background: #f9f9f9;
+}
+
+.crop-actions button {
+    flex: 1;
+    padding: 14px;
+    font-weight: bold;
+    font-family: 'Cairo', sans-serif;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.3s;
+}
+
+#cancelCrop {
+    background: #ddd;
+    color: #333;
+}
+
+#confirmCrop {
+    background: linear-gradient(135deg, #cf9f3d, #e4cc87);
+    color: white;
+}
+
+body.dark-mode #confirmCrop {
+    background: linear-gradient(135deg, #f59e0b, #fbbf24);
+}
+
+#cancelCrop:hover { background: #ccc; }
+#confirmCrop:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(207,159,61,0.4); }
