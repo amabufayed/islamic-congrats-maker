@@ -695,3 +695,60 @@ body.dark-mode #confirmCrop {
 
 #cancelCrop:hover { background: #ccc; }
 #confirmCrop:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(207,159,61,0.4); }
+
+.privacy-bar {
+    position: fixed;
+    bottom: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(9, 0, 101, 0.95);
+    color: white;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    max-width: 90%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    z-index: 9999;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+  }
+
+  .privacy-bar a {
+    color: #AA8F50;
+    text-decoration: underline;
+    font-size: 12px;
+    margin-right: 5px;
+  }
+
+  .privacy-bar button {
+    background: #AA8F50;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+  }
+
+  .privacy-bar button:hover {
+    opacity: 0.9;
+  }
+
+  /* ✅ Mobile Responsive */
+  @media (max-width: 600px) {
+    .privacy-bar {
+      flex-direction: column;
+      text-align: center;
+      font-size: 12px;
+      padding: 8px 12px;
+    }
+
+    .privacy-bar button {
+      width: 100%;
+      padding: 7px;
+    }
+  }

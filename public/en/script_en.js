@@ -305,3 +305,14 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.classList.add('dark-mode');
     }
 });
+
+ function closePrivacyBar() {
+    document.getElementById("privacyBar").style.display = "none";
+    localStorage.setItem("privacyAccepted", "true");
+  }
+
+  window.onload = function () {
+    if (localStorage.getItem("privacyAccepted") === "true") {
+      document.getElementById("privacyBar").style.display = "none";
+    }
+  };
