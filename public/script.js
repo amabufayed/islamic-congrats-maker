@@ -36,11 +36,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 },
                 body: JSON.stringify({ name: name })
             });
-            
+
             console.log('تم إرسال الاسم بنجاح!');
         } catch (error) {
             console.error('خطأ في إرسال الاسم:', error);
-           
+
         }
     }
 
@@ -48,23 +48,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const cardConfigs = {
         ramadan: {
             backgrounds: [
-                { name: 'تصميم رمضان 1', file: 'ramadan_1.jpg', userImageCircle: { x: 540, y: 416, radius: 321 }, userNameText: { x: 525, y: 1477, font: 'bold 45px "Cairo"', color: '#ffffff' } },
+                { name: 'تصميم رمضان 1', file: 'ramadan_1.jpg', userImageCircle: { x: 540, y: 416, radius: 321 }, userNameText: { x: 535, y: 1477, font: 'bold 42px "Cairo"', color: '#ffffff' } },
                 { name: 'تصميم رمضان 2', file: 'ramadan_2.jpg', userImageCircle: { x: 512, y: 444, radius: 194 }, userNameText: { x: 520, y: 1628, font: 'bold 45px "Cairo"', color: '#ffffff' } },
-                { name: 'تصميم رمضان 3', file: 'ramadan_3.jpg', userImageCircle: { x: 541, y: 784, radius: 264 }, userNameText: { x: 520, y: 1690, font: 'bold 54px "Cairo"', color: '#050227' } }
+                { name: 'تصميم رمضان 3', file: 'ramadan_3.jpg', userImageCircle: { x: 541, y: 784, radius: 264 }, userNameText: { x: 531, y: 1690, font: 'bold 45px "Cairo"', color: '#050227' } }
             ]
         },
         eidFitr: {
             backgrounds: [
-                { name: 'تصميم عيد الفطر 1', file: 'eid_fitr_1.jpg', userImageCircle: { x: 540, y: 421, radius: 327 }, userNameText: { x: 530, y: 1560, font: 'bold 52px "Cairo"', color: '#C19737' } },
-                { name: 'تصميم عيد الفطر 2', file: 'eid_fitr_2.jpg', userImageCircle: { x: 542, y: 478, radius: 223 }, userNameText: { x: 535, y: 1555, font: 'bold 62px "Cairo"', color: '#c27103' } },
+                { name: 'تصميم عيد الفطر 1', file: 'eid_fitr_1.jpg', userImageCircle: { x: 540, y: 421, radius: 327 }, userNameText: { x: 535, y: 1560, font: 'bold 52px "Cairo"', color: '#C19737' } },
+                { name: 'تصميم عيد الفطر 2', file: 'eid_fitr_2.jpg', userImageCircle: { x: 542, y: 478, radius: 223 }, userNameText: { x: 535, y: 1555, font: 'bold 48px "Cairo"', color: '#c27103' } },
                 { name: 'تصميم عيد الفطر 3', file: 'eid_fitr_3.jpg', userImageCircle: { x: 540, y: 413, radius: 303 }, userNameText: { x: 538, y: 1500, font: 'bold 60px "Cairo"', color: '#bc902a' } }
             ]
         },
         eidAdha: {
             backgrounds: [
                 { name: 'تصميم عيد الأضحى 1', file: 'eid_adha_1.jpg', userImageCircle: { x: 540, y: 417, radius: 327 }, userNameText: { x: 540, y: 1430, font: 'bold 65px "Cairo"', color: '#b28b67' } },
-                { name: 'تصميم عيد الأضحى 2', file: 'eid_adha_2.jpg', userImageCircle: { x: 645, y: 447, radius: 338 }, userNameText: { x: 630, y: 1580, font: 'bold 65px "Cairo"', color: '#c89058' } },
-                { name: 'تصميم عيد الأضحى 3', file: 'eid_adha_3.jpg', userImageCircle: { x: 540, y: 355, radius: 293 }, userNameText: { x: 530, y: 1325, font: 'bold 59px "Cairo"', color: '#c0a27b' } }
+                { name: 'تصميم عيد الأضحى 2', file: 'eid_adha_2.jpg', userImageCircle: { x: 645, y: 447, radius: 338 }, userNameText: { x: 630, y: 1580, font: 'bold 55px "Cairo"', color: '#c89058' } },
+                { name: 'تصميم عيد الأضحى 3', file: 'eid_adha_3.jpg', userImageCircle: { x: 540, y: 355, radius: 293 }, userNameText: { x: 535, y: 1325, font: 'bold 52px "Cairo"', color: '#c0a27b' } }
             ]
         }
     };
@@ -314,10 +314,10 @@ document.addEventListener('DOMContentLoaded', () => {
 function closePrivacyBar() {
     document.getElementById("privacyBar").style.display = "none";
     localStorage.setItem("privacyAccepted", "true");
-  }
+}
 
-  window.onload = function () {
+window.onload = function () {
     if (localStorage.getItem("privacyAccepted") === "true") {
-      document.getElementById("privacyBar").style.display = "none";
+        document.getElementById("privacyBar").style.display = "none";
     }
-  };
+};
