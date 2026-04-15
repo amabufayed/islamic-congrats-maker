@@ -105,7 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     cardBackgroundImage.onload = drawInitialBackground;
 
-    loadBackgroundImage('ramadan', 0);
+    loadBackgroundImage('eidAdha', 0);
 
     ramadanBtn.addEventListener('click', () => loadBackgroundImage('ramadan', 0));
     eidFitrBtn.addEventListener('click', () => loadBackgroundImage('eidFitr', 0));
