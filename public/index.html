@@ -3,100 +3,142 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>بطاقات التهنئة - رمضان والعيد</title>
+    <title>بطاقات التهنئة - رمضان والعيد | صمم بطاقتك مجاناً</title>
+    <meta name="description" content="صمم بطاقة تهنئة رمضان أو العيد بصورتك مجاناً. اختر من مجموعة متنوعة من القوالب الجميلة وأضف اسمك وصورتك.">
     <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" />
     <link rel="icon" href="images/favicon.png">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 
-<!-- Small Responsive Privacy Bar -->
 <div id="privacyBar" class="privacy-bar">
-  <span>
-    نحن نحترم خصوصيتك. لا نجمع بيانات حساسة. قد يتم جمع الاسم فقط لأغراض الإحصائيات فقط.   </span>
-
+  <span>نحن نحترم خصوصيتك. لا نجمع بيانات حساسة. قد يتم جمع الاسم فقط لأغراض الإحصائيات.</span>
   <button onclick="closePrivacyBar()">موافق</button>
 </div>
+
 <body>
-
-    <a href="https://ahmed-abufayed.web.app/" target="_blank" style="text-decoration: none;">
-        <div class="developer-badge">
-            <span class="text">تم تطوير هذا الموقع</span>
-            <span class="by">بواسطة</span>
-            <span class="name">أحمد أبوفايد</span>
-        </div>
+  <!-- Header -->
+  <header class="site-header">
+    <a href="https://ahmed-abufayed.web.app/" target="_blank" class="header-brand">
+      <span class="brand-icon">🎨</span>
+      <div class="brand-text-wrap">
+        <span class="brand-title">بطاقات التهنئة</span>
+        <span class="brand-sub">بواسطة أحمد أبوفايد</span>
+      </div>
     </a>
-
-    <button class="dark-mode-toggle" aria-label="تبديل الوضع المظلم"></button>
-
-    <div class="container">
-        <div class="event-buttons">
-            <button id="ramadanBtn" class="event-btn">شهر رمضان</button>
-            <button id="eidFitrBtn" class="event-btn">عيد الفطر</button>
-            <button id="eidAdhaBtn" class="event-btn active">عيد الأضحى</button>
-            <a href="en/index.html" class="language-switch">English</a>
-        </div>
-
-        <h1>صمم بطاقة التهنئة الخاصة بك مجاناً</h1>
-
-        <div class="background-selector">
-            <label for="backgroundSelect">اختر قالب التهنئة:</label>
-            <select id="backgroundSelect"></select>
-        </div>
-
-        <div class="input-section">
-            <label for="name">الاسم:<span class="required-star">*</span></label>
-            <input type="text" id="name" placeholder="أدخل اسمك هنا" required>
-
-            <label>الصورة:<span class="required-star">*</span></label>
-            
-            <!-- === زر رفع الصور + نافذة الاقتصاص === -->
-            <div class="image-upload-wrapper">
-                <button type="button" class="custom-file-upload" id="uploadButton">
-                    <span class="upload-text">اختر صورة من جهازك</span>
-                    <span class="file-name"></span>
-                </button>
-                <input type="file" id="imageUpload" accept="image/*" style="display: none;">
-
-                <!-- نافذة الاقتصاص -->
-                <div class="crop-modal" id="cropModal">
-                    <div class="crop-container">
-                        <img id="imageToCrop" src="" alt="صورة للاقتصاص">
-                        <div class="crop-actions">
-                            <button id="cancelCrop" type="button">إلغاء</button>
-                            <button id="confirmCrop" type="button">تأكيد الاقتصاص</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="card-preview-section">
-            <h2>معاينة البطاقة</h2>
-            <canvas id="eidCardCanvas"></canvas>
-        </div>
-
-        <!-- شريط التحميل -->
-        <div class="progress-container" id="progressContainer" style="display: none;">
-            <div class="progress-bar">
-                <div class="progress-fill" id="progressFill"></div>
-                <span class="progress-text">جاري إنشاء بطاقتك الرائعة... 0%</span>
-            </div>
-        </div>
-
-        <div class="actions-section">
-            <button id="generateCardBtn">إنشاء البطاقة</button>
-            <div class="action-buttons">
-                <a id="downloadBtn" download="بطاقة_تهنئة_العيد.png" style="display: none;">تحميل البطاقة</a>
-                <button id="shareBtn" style="display: none;">مشاركة البطاقة</button>
-            </div>
-        </div>
+    <div class="header-actions">
+      <a href="en/index.html" class="language-switch">🌐 English</a>
+      <button class="dark-mode-toggle" aria-label="تبديل المظهر"></button>
     </div>
+  </header>
 
-    <!-- Cropper.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
-    <script src="script.js"></script>
+  <!-- App -->
+  <main class="app-layout">
+
+    <!-- Controls Panel -->
+    <aside class="controls-panel">
+      <div class="panel-hero">
+        <h1>صمّم بطاقتك</h1>
+        <p>اختر قالباً مميزاً وأضف لمستك الشخصية</p>
+      </div>
+
+      <!-- Event Tabs -->
+      <div class="event-tabs">
+        <button id="ramadanBtn" class="event-tab event-btn active">
+          <span class="tab-icon">🌙</span>
+          <span class="tab-label">شهر رمضان</span>
+        </button>
+        <button id="eidFitrBtn" class="event-tab event-btn">
+          <span class="tab-icon">⭐</span>
+          <span class="tab-label">عيد الفطر</span>
+        </button>
+        <button id="eidAdhaBtn" class="event-tab event-btn">
+          <span class="tab-icon">🐑</span>
+          <span class="tab-label">عيد الأضحى</span>
+        </button>
+      </div>
+
+      <!-- Template Selector -->
+      <div class="form-group">
+        <label class="field-label">اختر القالب</label>
+        <select id="backgroundSelect" style="display: none;"></select>
+        <div id="customSelectContainer" class="custom-select-container">
+          <div id="customSelectTrigger" class="custom-select-trigger">
+            <span id="customSelectValue">اختر قالب التهنئة...</span>
+            <span class="custom-select-arrow">▾</span>
+          </div>
+          <div id="customSelectOptions" class="custom-select-options"></div>
+        </div>
+      </div>
+
+      <!-- Name Input -->
+      <div class="form-group">
+        <label class="field-label" for="name">الاسم <span class="required-star">*</span></label>
+        <input type="text" id="name" placeholder="أدخل اسمك هنا" required>
+      </div>
+
+      <!-- Image Upload -->
+      <div class="form-group">
+        <label class="field-label">الصورة الشخصية <span class="required-star">*</span></label>
+        <div class="image-upload-wrapper">
+          <button type="button" id="uploadButton" class="upload-btn">
+            <span class="upload-icon-wrap">📷</span>
+            <div class="upload-text-wrap">
+              <span class="upload-text">اختر صورة من جهازك</span>
+              <span class="file-name"></span>
+            </div>
+          </button>
+          <input type="file" id="imageUpload" accept="image/*" style="display: none;">
+
+          <!-- Crop Modal -->
+          <div class="crop-modal" id="cropModal">
+            <div class="crop-container">
+              <img id="imageToCrop" src="" alt="صورة للاقتصاص">
+              <div class="crop-actions">
+                <button id="cancelCrop" type="button">إلغاء</button>
+                <button id="confirmCrop" type="button">تأكيد الاقتصاص</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="progress-container" id="progressContainer" style="display: none;">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+          <span class="progress-text">جاري إنشاء بطاقتك... 0%</span>
+        </div>
+      </div>
+
+      <!-- Generate Button -->
+      <button id="generateCardBtn" class="btn-generate">
+        <span class="btn-shine"></span>
+        <span class="btn-content">✨ إنشاء البطاقة</span>
+      </button>
+
+      <!-- Action Buttons -->
+      <div class="action-buttons">
+        <a id="downloadBtn" download="بطاقة_تهنئة_العيد.png" class="btn-action btn-download" style="display: none;">⬇ تحميل البطاقة</a>
+        <button id="shareBtn" class="btn-action btn-share" style="display: none;">↗ مشاركة</button>
+      </div>
+    </aside>
+
+    <!-- Preview Panel -->
+    <section class="preview-panel">
+      <div class="preview-header">
+        <h2>معاينة البطاقة</h2>
+        <span class="live-badge">● مباشر</span>
+      </div>
+      <div class="canvas-wrapper">
+        <canvas id="eidCardCanvas"></canvas>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>

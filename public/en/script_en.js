@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 },
                 body: JSON.stringify({ name: name })
             });
-            
+
             console.log('Name sent successfully!');
         } catch (error) {
             console.error('Error sending name:', error);
@@ -68,6 +68,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+
+
     let currentBackground = 'ramadan';
     let currentBackgroundIndex = 0;
     const cardBackgroundImage = new Image();
@@ -84,6 +86,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const updateBackgroundOptions = () => {
+        // Native select sync
         backgroundSelect.innerHTML = '';
         cardConfigs[currentBackground].backgrounds.forEach((bg, index) => {
             const option = document.createElement('option');
@@ -92,7 +95,78 @@ document.addEventListener('DOMContentLoaded', () => {
             backgroundSelect.appendChild(option);
         });
         backgroundSelect.value = currentBackgroundIndex;
+
+        // Custom select sync
+        const customOptionsContainer = document.getElementById('customSelectOptions');
+        if (customOptionsContainer) {
+            customOptionsContainer.innerHTML = '';
+
+            const backgrounds = cardConfigs[currentBackground].backgrounds;
+            const newBgs = backgrounds.filter(bg => bg.isNew);
+            const classicBgs = backgrounds.filter(bg => !bg.isNew);
+
+            const buildOption = (bg, index) => {
+                const optDiv = document.createElement('div');
+                optDiv.className = 'custom-select-option';
+                if (index === currentBackgroundIndex) {
+                    optDiv.classList.add('selected');
+                }
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'option-text';
+                nameSpan.textContent = bg.name;
+                optDiv.appendChild(nameSpan);
+                if (bg.isNew) {
+                    const badgeSpan = document.createElement('span');
+                    badgeSpan.className = 'badge-new';
+                    badgeSpan.textContent = 'NEW';
+                    optDiv.appendChild(badgeSpan);
+                }
+                optDiv.addEventListener('click', () => {
+                    loadBackgroundImage(currentBackground, index);
+                    document.getElementById('customSelectContainer').classList.remove('open');
+                });
+                return optDiv;
+            };
+
+            if (newBgs.length > 0) {
+                const newHeader = document.createElement('div');
+                newHeader.className = 'custom-select-section-header';
+                newHeader.innerHTML = '✨ New Templates';
+                customOptionsContainer.appendChild(newHeader);
+                newBgs.forEach(bg => {
+                    const index = backgrounds.indexOf(bg);
+                    customOptionsContainer.appendChild(buildOption(bg, index));
+                });
+            }
+
+            if (classicBgs.length > 0) {
+                if (newBgs.length > 0) {
+                    const divider = document.createElement('div');
+                    divider.className = 'custom-select-divider';
+                    customOptionsContainer.appendChild(divider);
+
+                    const classicHeader = document.createElement('div');
+                    classicHeader.className = 'custom-select-section-header classic';
+                    classicHeader.innerHTML = '🎨 Classic Templates';
+                    customOptionsContainer.appendChild(classicHeader);
+                }
+                classicBgs.forEach(bg => {
+                    const index = backgrounds.indexOf(bg);
+                    customOptionsContainer.appendChild(buildOption(bg, index));
+                });
+            }
+
+            // Update trigger label
+            const triggerText = document.getElementById('customSelectValue');
+            const currentBg = backgrounds[currentBackgroundIndex];
+            if (triggerText) {
+                triggerText.innerHTML = currentBg.isNew
+                    ? `<span style="color:#ef4444">✨</span> ${currentBg.name}`
+                    : currentBg.name;
+            }
+        }
     };
+
 
     const loadBackgroundImage = (type, index = 0) => {
         currentBackground = type;
@@ -105,7 +179,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
     cardBackgroundImage.onload = drawInitialBackground;
 
-    loadBackgroundImage('eidAdha', 0);
+    // Toggle custom select dropdown
+    const customSelectContainer = document.getElementById('customSelectContainer');
+    const customSelectTrigger = document.getElementById('customSelectTrigger');
+    if (customSelectTrigger && customSelectContainer) {
+        customSelectTrigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            customSelectContainer.classList.toggle('open');
+        });
+
+        document.addEventListener('click', () => {
+            customSelectContainer.classList.remove('open');
+        });
+    }
+
+    loadBackgroundImage('ramadan', 0);
 
     ramadanBtn.addEventListener('click', () => loadBackgroundImage('ramadan', 0));
     eidFitrBtn.addEventListener('click', () => loadBackgroundImage('eidFitr', 0));
@@ -170,21 +258,37 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ==================== Create Card ====================
-    generateCardBtn.addEventListener('click', async () => {
+    generateCardBtn.addEventListener('click', () => {
         const name = nameInput.value.trim();
 
         if (!name) {
-            Swal.fire({ icon: 'info', title: 'Name Required', text: 'Please enter your name', confirmButtonText: 'OK' });
+            Swal.fire({
+                icon: 'info',
+                title: 'What is your name? ✍️',
+                text: 'Please enter your name so we can write it on the greeting card!',
+                confirmButtonText: 'Write Name ✨'
+            });
             return;
         }
 
         if (!croppedImageBlob && !imageUpload.files[0]) {
-            Swal.fire({ icon: 'info', title: 'Image Required', text: 'Upload and crop an image first', confirmButtonText: 'OK' });
+            Swal.fire({
+                icon: 'info',
+                title: 'Add Your Photo 📸',
+                text: 'Please upload and crop a photo to complete your personalized card!',
+                confirmButtonText: 'Select Photo 🎨'
+            });
             return;
         }
 
         if (!cardBackgroundImage.complete) {
-            Swal.fire({ icon: 'error', title: 'Loading Background', text: 'Please wait...' });
+            Swal.fire({
+                icon: 'error',
+                title: 'Preparing Template ⏳',
+                text: 'We are loading the high-resolution design, please wait a moment...',
+                showConfirmButton: false,
+                timer: 1500
+            });
             return;
         }
 
@@ -193,23 +297,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const progressText = document.querySelector('.progress-text');
 
         progressContainer.style.display = 'block';
+        progressFill.style.width = '20%';
+        progressText.textContent = 'Processing image... 20%';
         generateCardBtn.disabled = true;
         generateCardBtn.textContent = 'Generating...';
 
-        let progress = 0;
-        const interval = setInterval(() => {
-            progress += Math.floor(Math.random() * 18) + 10;
-            if (progress > 90) progress = 90;
-            progressFill.style.width = progress + '%';
-            progressText.textContent = `Creating your card... ${Math.round(progress)}%`;
-        }, 280);
+        // Send name in background without blocking the immediate generation
+        sendNameToSheet(name);
 
         try {
-            await sendNameToSheet(name);
-
             const finalBlob = croppedImageBlob || imageUpload.files[0];
             const reader = new FileReader();
             reader.onload = (e) => {
+                progressFill.style.width = '60%';
+                progressText.textContent = 'Merging template... 60%';
+
                 const userImg = new Image();
                 userImg.onload = () => {
                     ctx.drawImage(cardBackgroundImage, 0, 0, eidCardCanvas.width, eidCardCanvas.height);
@@ -244,7 +346,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     ctx.textAlign = 'center';
                     ctx.fillText(name, config.userNameText.x, config.userNameText.y);
 
-                    clearInterval(interval);
                     progressFill.style.width = '100%';
                     progressText.textContent = 'Done! 🎉';
 
@@ -259,22 +360,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
                         Swal.fire({
                             icon: 'success',
-                            title: 'Card Created Successfully!',
-                            text: 'You can download or share it now',
-                            confirmButtonText: 'Great! 😍'
+                            title: 'Hooray! Your Card is Ready 🎉',
+                            text: 'Your custom greeting card has been designed. Download or share it with your loved ones now!',
+                            confirmButtonText: 'Download & Share 😍'
                         });
-                    }, 800);
+                    }, 300);
                 };
                 userImg.src = e.target.result;
             };
 
             reader.readAsDataURL(finalBlob);
         } catch (err) {
-            clearInterval(interval);
             progressContainer.style.display = 'none';
             generateCardBtn.disabled = false;
             generateCardBtn.textContent = 'Generate Card';
-            Swal.fire('Error', 'Something went wrong, try again', 'error');
+            Swal.fire({
+                icon: 'error',
+                title: 'Oops, Something Went Wrong ⚠️',
+                text: 'We couldn\'t generate the card. Please try again.',
+                confirmButtonText: 'OK'
+            });
         }
     });
 
@@ -290,7 +395,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     files: [file]
                 });
             } else {
-                Swal.fire('Notice', 'Sharing is not supported, download and share manually', 'info');
+                Swal.fire({
+                    icon: 'info',
+                    title: 'Share Card 📤',
+                    text: 'Direct sharing is not supported on this browser. Please download the card and share it manually!',
+                    confirmButtonText: 'OK, I will download it 👍'
+                });
             }
         });
     };
@@ -306,13 +416,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
- function closePrivacyBar() {
+function closePrivacyBar() {
     document.getElementById("privacyBar").style.display = "none";
     localStorage.setItem("privacyAccepted", "true");
-  }
+}
 
-  window.onload = function () {
+window.onload = function () {
     if (localStorage.getItem("privacyAccepted") === "true") {
-      document.getElementById("privacyBar").style.display = "none";
+        document.getElementById("privacyBar").style.display = "none";
     }
-  };
+};

@@ -48,6 +48,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const cardConfigs = {
         ramadan: {
             backgrounds: [
+                { name: 'تصميم رمضان 4', file: 'ramadan_4.png', isNew: true, userImageCircle: { x: 535, y: 547, radius: 205 }, userNameText: { x: 530, y: 1503, font: 'bold 54px "Cairo"', color: '#c2954c' } },
+                { name: 'تصميم رمضان 5', file: 'ramadan_5.png', isNew: true, userImageCircle: { x: 678, y: 480, radius: 290 }, userNameText: { x: 688, y: 1350, font: 'bold 54px "Cairo"', color: '#c49c5d' } },
+                { name: 'تصميم رمضان 6', file: 'ramadan_6.png', isNew: true, userImageCircle: { x: 540, y: 559, radius: 262 }, userNameText: { x: 539, y: 1580, font: 'bold 50px "Cairo"', color: '#f0eee1' } },
                 { name: 'تصميم رمضان 1', file: 'ramadan_1.jpg', userImageCircle: { x: 540, y: 416, radius: 321 }, userNameText: { x: 535, y: 1477, font: 'bold 42px "Cairo"', color: '#ffffff' } },
                 { name: 'تصميم رمضان 2', file: 'ramadan_2.jpg', userImageCircle: { x: 512, y: 444, radius: 194 }, userNameText: { x: 520, y: 1628, font: 'bold 45px "Cairo"', color: '#ffffff' } },
                 { name: 'تصميم رمضان 3', file: 'ramadan_3.jpg', userImageCircle: { x: 541, y: 784, radius: 264 }, userNameText: { x: 531, y: 1690, font: 'bold 45px "Cairo"', color: '#050227' } }
@@ -55,6 +58,9 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         eidFitr: {
             backgrounds: [
+                { name: 'تصميم عيد الفطر 4', file: 'eid_fitr_4.png', isNew: true, userImageCircle: { x: 540, y: 371, radius: 312 }, userNameText: { x: 540, y: 1500, font: 'bold 58px "Cairo"', color: '#455a8d' } },
+                { name: 'تصميم عيد الفطر 5', file: 'eid_fitr_5.png', isNew: true, userImageCircle: { x: 540, y: 399, radius: 307 }, userNameText: { x: 540, y: 1510, font: 'bold 57px "Cairo"', color: '#ffffff' } },
+                { name: 'تصميم عيد الفطر 6', file: 'eid_fitr_6.png', isNew: true, userImageCircle: { x: 540, y: 432, radius: 317 }, userNameText: { x: 525, y: 1520, font: 'bold 52px "Cairo"', color: '#ddb361' } },
                 { name: 'تصميم عيد الفطر 1', file: 'eid_fitr_1.jpg', userImageCircle: { x: 540, y: 421, radius: 327 }, userNameText: { x: 535, y: 1560, font: 'bold 52px "Cairo"', color: '#C19737' } },
                 { name: 'تصميم عيد الفطر 2', file: 'eid_fitr_2.jpg', userImageCircle: { x: 542, y: 478, radius: 223 }, userNameText: { x: 535, y: 1555, font: 'bold 48px "Cairo"', color: '#c27103' } },
                 { name: 'تصميم عيد الفطر 3', file: 'eid_fitr_3.jpg', userImageCircle: { x: 540, y: 413, radius: 303 }, userNameText: { x: 538, y: 1500, font: 'bold 60px "Cairo"', color: '#bc902a' } }
@@ -62,6 +68,9 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         eidAdha: {
             backgrounds: [
+                { name: 'تصميم عيد الأضحى 4', file: 'eid_adha_4.png', isNew: true, userImageCircle: { x: 540, y: 355, radius: 300 }, userNameText: { x: 540, y: 1333, font: 'bold 54px "Cairo"', color: '#ffffff' } },
+                { name: 'تصميم عيد الأضحى 5', file: 'eid_adha_5.png', isNew: true, userImageCircle: { x: 540, y: 355, radius: 300 }, userNameText: { x: 530, y: 1668, font: 'bold 54px "Cairo"', color: '#ffffff' } },
+                { name: 'تصميم عيد الأضحى 6', file: 'eid_adha_6.png', isNew: true, userImageCircle: { x: 540, y: 561, radius: 258 }, userNameText: { x: 542, y: 1280, font: 'bold 39px "Cairo"', color: '#ffffff' } },
                 { name: 'تصميم عيد الأضحى 1', file: 'eid_adha_1.jpg', userImageCircle: { x: 540, y: 417, radius: 327 }, userNameText: { x: 540, y: 1430, font: 'bold 65px "Cairo"', color: '#b28b67' } },
                 { name: 'تصميم عيد الأضحى 2', file: 'eid_adha_2.jpg', userImageCircle: { x: 645, y: 447, radius: 338 }, userNameText: { x: 630, y: 1580, font: 'bold 55px "Cairo"', color: '#c89058' } },
                 { name: 'تصميم عيد الأضحى 3', file: 'eid_adha_3.jpg', userImageCircle: { x: 540, y: 355, radius: 293 }, userNameText: { x: 535, y: 1325, font: 'bold 52px "Cairo"', color: '#c0a27b' } }
@@ -85,6 +94,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const updateBackgroundOptions = () => {
+        // Native select sync
         backgroundSelect.innerHTML = '';
         cardConfigs[currentBackground].backgrounds.forEach((bg, index) => {
             const option = document.createElement('option');
@@ -93,7 +103,80 @@ document.addEventListener('DOMContentLoaded', () => {
             backgroundSelect.appendChild(option);
         });
         backgroundSelect.value = currentBackgroundIndex;
+
+        // Custom select sync
+        const customOptionsContainer = document.getElementById('customSelectOptions');
+        if (customOptionsContainer) {
+            customOptionsContainer.innerHTML = '';
+
+            const backgrounds = cardConfigs[currentBackground].backgrounds;
+            const newBgs = backgrounds.filter(bg => bg.isNew);
+            const classicBgs = backgrounds.filter(bg => !bg.isNew);
+
+            const buildOption = (bg, index) => {
+                const optDiv = document.createElement('div');
+                optDiv.className = 'custom-select-option';
+                if (index === currentBackgroundIndex) {
+                    optDiv.classList.add('selected');
+                }
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'option-text';
+                nameSpan.textContent = bg.name;
+                optDiv.appendChild(nameSpan);
+                if (bg.isNew) {
+                    const badgeSpan = document.createElement('span');
+                    badgeSpan.className = 'badge-new';
+                    badgeSpan.textContent = 'جديد';
+                    optDiv.appendChild(badgeSpan);
+                }
+                optDiv.addEventListener('click', () => {
+                    loadBackgroundImage(currentBackground, index);
+                    document.getElementById('customSelectContainer').classList.remove('open');
+                });
+                return optDiv;
+            };
+
+            if (newBgs.length > 0) {
+                // Section header for new templates
+                const newHeader = document.createElement('div');
+                newHeader.className = 'custom-select-section-header';
+                newHeader.innerHTML = '✨ قوالب جديدة';
+                customOptionsContainer.appendChild(newHeader);
+                newBgs.forEach(bg => {
+                    const index = backgrounds.indexOf(bg);
+                    customOptionsContainer.appendChild(buildOption(bg, index));
+                });
+            }
+
+            if (classicBgs.length > 0) {
+                // Divider between sections
+                if (newBgs.length > 0) {
+                    const divider = document.createElement('div');
+                    divider.className = 'custom-select-divider';
+                    customOptionsContainer.appendChild(divider);
+
+                    const classicHeader = document.createElement('div');
+                    classicHeader.className = 'custom-select-section-header classic';
+                    classicHeader.innerHTML = '🎨 القوالب الكلاسيكية';
+                    customOptionsContainer.appendChild(classicHeader);
+                }
+                classicBgs.forEach(bg => {
+                    const index = backgrounds.indexOf(bg);
+                    customOptionsContainer.appendChild(buildOption(bg, index));
+                });
+            }
+
+            // Update trigger label
+            const triggerText = document.getElementById('customSelectValue');
+            const currentBg = backgrounds[currentBackgroundIndex];
+            if (triggerText) {
+                triggerText.innerHTML = currentBg.isNew
+                    ? `<span style="color:#ef4444">✨</span> ${currentBg.name}`
+                    : currentBg.name;
+            }
+        }
     };
+
 
     const loadBackgroundImage = (type, index = 0) => {
         currentBackground = type;
@@ -106,7 +189,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
     cardBackgroundImage.onload = drawInitialBackground;
 
-    loadBackgroundImage('eidAdha', 0);
+    // Toggle custom select dropdown
+    const customSelectContainer = document.getElementById('customSelectContainer');
+    const customSelectTrigger = document.getElementById('customSelectTrigger');
+    if (customSelectTrigger && customSelectContainer) {
+        customSelectTrigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            customSelectContainer.classList.toggle('open');
+        });
+
+        document.addEventListener('click', () => {
+            customSelectContainer.classList.remove('open');
+        });
+    }
+
+    loadBackgroundImage('ramadan', 0);
 
     ramadanBtn.addEventListener('click', () => loadBackgroundImage('ramadan', 0));
     eidFitrBtn.addEventListener('click', () => loadBackgroundImage('eidFitr', 0));
@@ -171,21 +268,37 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ==================== إنشاء البطاقة ====================
-    generateCardBtn.addEventListener('click', async () => {
+    generateCardBtn.addEventListener('click', () => {
         const name = nameInput.value.trim();
 
         if (!name) {
-            Swal.fire({ icon: 'info', title: 'مطلوب الاسم', text: 'من فضلك أدخل اسمك', confirmButtonText: 'حسناً' });
+            Swal.fire({
+                icon: 'info',
+                title: 'أين اسمك الجميل؟ ✍️',
+                text: 'يرجى إدخال اسمك لنتمكن من كتابته على بطاقة التهنئة!',
+                confirmButtonText: 'سأكتبه الآن ✨'
+            });
             return;
         }
 
         if (!croppedImageBlob && !imageUpload.files[0]) {
-            Swal.fire({ icon: 'info', title: 'مطلوب صورة', text: 'ارفع وقص صورة أولاً', confirmButtonText: 'حسناً' });
+            Swal.fire({
+                icon: 'info',
+                title: 'أضف صورتك الشخصية 📸',
+                text: 'لتكتمل بطاقتك، يرجى اختيار صورة وقصّها لتناسب التصميم!',
+                confirmButtonText: 'اختر صورة 🎨'
+            });
             return;
         }
 
         if (!cardBackgroundImage.complete) {
-            Swal.fire({ icon: 'error', title: 'جاري تحميل الخلفية', text: 'انتظر قليلاً...' });
+            Swal.fire({
+                icon: 'error',
+                title: 'جاري تهيئة التصميم ⏳',
+                text: 'نعمل على تجهيز الخلفية الفنية، يرجى الانتظار للحظات...',
+                showConfirmButton: false,
+                timer: 1500
+            });
             return;
         }
 
@@ -194,23 +307,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const progressText = document.querySelector('.progress-text');
 
         progressContainer.style.display = 'block';
+        progressFill.style.width = '20%';
+        progressText.textContent = 'جاري معالجة الصورة... 20%';
         generateCardBtn.disabled = true;
         generateCardBtn.textContent = 'جاري الإنشاء...';
 
-        let progress = 0;
-        const interval = setInterval(() => {
-            progress += Math.floor(Math.random() * 18) + 10;
-            if (progress > 90) progress = 90;
-            progressFill.style.width = progress + '%';
-            progressText.textContent = `جاري إنشاء بطاقتك... ${Math.round(progress)}%`;
-        }, 280);
+        // إرسال الاسم في الخلفية دون تعطيل عملية الإنشاء الفورية
+        sendNameToSheet(name);
 
         try {
-            await sendNameToSheet(name);
-
             const finalBlob = croppedImageBlob || imageUpload.files[0];
             const reader = new FileReader();
             reader.onload = (e) => {
+                progressFill.style.width = '60%';
+                progressText.textContent = 'جاري دمج وتوليد البطاقة... 60%';
+
                 const userImg = new Image();
                 userImg.onload = () => {
                     ctx.drawImage(cardBackgroundImage, 0, 0, eidCardCanvas.width, eidCardCanvas.height);
@@ -245,7 +356,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     ctx.textAlign = 'center';
                     ctx.fillText(name, config.userNameText.x, config.userNameText.y);
 
-                    clearInterval(interval);
                     progressFill.style.width = '100%';
                     progressText.textContent = 'تم بنجاح! 🎉';
 
@@ -260,26 +370,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
                         Swal.fire({
                             icon: 'success',
-                            title: 'تم إنشاء البطاقة بنجاح!',
-                            text: 'يمكنك التحميل أو المشاركة الآن',
+                            title: 'مبارك! بطاقتك جاهزة 🎉',
+                            text: 'تم تصميم بطاقة التهنئة الخاصة بك بنجاح وبأعلى جودة. يمكنك تحميلها ومشاركتها مع من تحب الآن!',
                             confirmButtonText: 'رائع! 😍'
                         });
-                    }, 800);
+                    }, 300);
                 };
                 userImg.src = e.target.result;
             };
 
-            if (finalBlob instanceof Blob) {
-                reader.readAsDataURL(finalBlob);
-            } else {
-                reader.readAsDataURL(finalBlob);
-            }
+            reader.readAsDataURL(finalBlob);
         } catch (err) {
-            clearInterval(interval);
             progressContainer.style.display = 'none';
             generateCardBtn.disabled = false;
             generateCardBtn.textContent = 'إنشاء البطاقة';
-            Swal.fire('خطأ', 'حدث خطأ، حاول مرة أخرى', 'error');
+            Swal.fire({
+                icon: 'error',
+                title: 'عذراً، حدث خطأ ما ⚠️',
+                text: 'لم نتمكن من إتمام العملية، يرجى المحاولة مرة أخرى.',
+                confirmButtonText: 'حسناً'
+            });
         }
     });
 
@@ -295,7 +405,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     files: [file]
                 });
             } else {
-                Swal.fire('تنبيه', 'المشاركة غير مدعومة، حمل البطاقة وشاركها يدويًا', 'info');
+                Swal.fire({
+                    icon: 'info',
+                    title: 'مشاركة البطاقة 📤',
+                    text: 'المشاركة المباشرة غير مدعومة في متصفحك الحالي. يرجى تحميل البطاقة ومشاركتها يدوياً مع أصدقائك!',
+                    confirmButtonText: 'حسناً، سأحملها 👍'
+                });
             }
         });
     };

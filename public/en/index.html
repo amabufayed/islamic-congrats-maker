@@ -1,100 +1,144 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Greeting Cards - Ramadan & Eid</title>
+    <title>Greeting Cards - Ramadan & Eid | Design Your Card Free</title>
+    <meta name="description" content="Design a free Ramadan or Eid greeting card with your photo. Choose from beautiful templates and add your name.">
     <link rel="stylesheet" href="style_en.css">
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <link rel="icon" href="../images/favicon.png">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" />
+    <link rel="icon" href="../images/favicon.png">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
-<!-- Small Responsive Privacy Bar -->
-<div id="privacyBar" class="privacy-bar">
-  <span>
-We respect your privacy. We do not collect sensitive data. Name may only be collected for statistical purposes only.
-  </span>
 
-  <button onclick="closePrivacyBar()">موافق</button>
+<div id="privacyBar" class="privacy-bar">
+  <span>We respect your privacy. We don't collect sensitive data. Names may be collected for statistics only.</span>
+  <button onclick="closePrivacyBar()">Got it</button>
 </div>
 
-
 <body>
-    <a href="https://ahmed-abufayed.web.app/" target="_blank" style="text-decoration: none;">
-        <div class="developer-badge">
-            <span class="text">This website was developed</span>
-            <span class="by">by</span>
-            <span class="name">Ahmed Abufayed</span>
-        </div>
+  <!-- Header -->
+  <header class="site-header">
+    <a href="https://ahmed-abufayed.web.app/" target="_blank" class="header-brand">
+      <span class="brand-icon">🎨</span>
+      <div class="brand-text-wrap">
+        <span class="brand-title">Greeting Cards</span>
+        <span class="brand-sub">by Ahmed Abu Fayed</span>
+      </div>
     </a>
-    <button class="dark-mode-toggle" aria-label="Toggle Dark Mode"></button>
-
-
-    <div class="container">
-        <div class="event-buttons">
-            <button id="ramadanBtn" class="event-btn active">Ramadan</button>
-            <button id="eidFitrBtn" class="event-btn">Eid al-Fitr</button>
-            <button id="eidAdhaBtn" class="event-btn ">Eid al-Adha</button>
-            <a href="../index.html" class="language-switch">العربية</a>
-        </div>
-
-        <h1>Create Your Greeting Card for Free</h1>
-        <div class="background-selector">
-            <label for="backgroundSelect">Choose a Card Template:</label>
-            <select id="backgroundSelect"></select>
-        </div>
-        <div class="input-section">
-            <label for="nameInput">Name:<span class="required-star">*</span></label>
-            <input type="text" id="name" placeholder="Enter your name here" required>
-              <label>Picture:<span class="required-star">*</span></label>
-            
-            <!-- === زر رفع الصور + نافذة الاقتصاص === -->
-            <div class="image-upload-wrapper">
-                <button type="button" class="custom-file-upload" id="uploadButton">
-                    <span class="upload-text">Choose a picture from you device</span>
-                    <span class="file-name"></span>
-                </button>
-                <input type="file" id="imageUpload" accept="image/*" style="display: none;">
-
-                <!-- نافذة الاقتصاص -->
-                <div class="crop-modal" id="cropModal">
-                    <div class="crop-container">
-                        <img id="imageToCrop" src="" alt="صورة للاقتصاص">
-                        <div class="crop-actions">
-                            <button id="cancelCrop" type="button">إلغاء</button>
-                            <button id="confirmCrop" type="button">تأكيد الاقتصاص</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    
-
-        <div class="card-preview-section">
-            <h2>Card Preview</h2>
-            <canvas id="eidCardCanvas"></canvas>
-        </div>
-        <div class="progress-container" id="progressContainer" style="display: none;">
-            <div class="progress-bar">
-                <div class="progress-fill" id="progressFill"></div>
-                <span class="progress-text">Card creating is in progress ... 0%</span>
-            </div>
-        </div>
-        <div class="actions-section">
-            <button id="generateCardBtn">Generate Card</button>
-            <div class="action-buttons">
-                <a id="downloadBtn" download="greeting_card.png" style="display: none;">Download Card</a>
-                <button id="shareBtn" style="display: none;">Share Card</button>
-            </div>
-        </div>
+    <div class="header-actions">
+      <a href="../index.html" class="language-switch">🌐 عربي</a>
+      <button class="dark-mode-toggle" aria-label="Toggle theme"></button>
     </div>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
-    <script src="script_en.js"></script>
-</body>
+  </header>
 
+  <!-- App -->
+  <main class="app-layout">
+
+    <!-- Controls Panel -->
+    <aside class="controls-panel">
+      <div class="panel-hero">
+        <h1>Design Your Card</h1>
+        <p>Pick a template and add your personal touch</p>
+      </div>
+
+      <!-- Event Tabs -->
+      <div class="event-tabs">
+        <button id="ramadanBtn" class="event-tab event-btn active">
+          <span class="tab-icon">🌙</span>
+          <span class="tab-label">Ramadan</span>
+        </button>
+        <button id="eidFitrBtn" class="event-tab event-btn">
+          <span class="tab-icon">⭐</span>
+          <span class="tab-label">Eid Al-Fitr</span>
+        </button>
+        <button id="eidAdhaBtn" class="event-tab event-btn">
+          <span class="tab-icon">🐑</span>
+          <span class="tab-label">Eid Al-Adha</span>
+        </button>
+      </div>
+
+      <!-- Template Selector -->
+      <div class="form-group">
+        <label class="field-label">Choose Template</label>
+        <select id="backgroundSelect" style="display: none;"></select>
+        <div id="customSelectContainer" class="custom-select-container">
+          <div id="customSelectTrigger" class="custom-select-trigger">
+            <span id="customSelectValue">Select a greeting template...</span>
+            <span class="custom-select-arrow">▾</span>
+          </div>
+          <div id="customSelectOptions" class="custom-select-options"></div>
+        </div>
+      </div>
+
+      <!-- Name Input -->
+      <div class="form-group">
+        <label class="field-label" for="name">Name <span class="required-star">*</span></label>
+        <input type="text" id="name" placeholder="Enter your name here" required>
+      </div>
+
+      <!-- Image Upload -->
+      <div class="form-group">
+        <label class="field-label">Profile Photo <span class="required-star">*</span></label>
+        <div class="image-upload-wrapper">
+          <button type="button" id="uploadButton" class="upload-btn">
+            <span class="upload-icon-wrap">📷</span>
+            <div class="upload-text-wrap">
+              <span class="upload-text">Choose a photo from your device</span>
+              <span class="file-name"></span>
+            </div>
+          </button>
+          <input type="file" id="imageUpload" accept="image/*" style="display: none;">
+
+          <!-- Crop Modal -->
+          <div class="crop-modal" id="cropModal">
+            <div class="crop-container">
+              <img id="imageToCrop" src="" alt="Image to crop">
+              <div class="crop-actions">
+                <button id="cancelCrop" type="button">Cancel</button>
+                <button id="confirmCrop" type="button">Confirm Crop</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="progress-container" id="progressContainer" style="display: none;">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+          <span class="progress-text">Creating your card... 0%</span>
+        </div>
+      </div>
+
+      <!-- Generate Button -->
+      <button id="generateCardBtn" class="btn-generate">
+        <span class="btn-shine"></span>
+        <span class="btn-content">✨ Generate Card</span>
+      </button>
+
+      <!-- Action Buttons -->
+      <div class="action-buttons">
+        <a id="downloadBtn" download="eid_greeting_card.png" class="btn-action btn-download" style="display: none;">⬇ Download Card</a>
+        <button id="shareBtn" class="btn-action btn-share" style="display: none;">↗ Share</button>
+      </div>
+    </aside>
+
+    <!-- Preview Panel -->
+    <section class="preview-panel">
+      <div class="preview-header">
+        <h2>Card Preview</h2>
+        <span class="live-badge">● Live</span>
+      </div>
+      <div class="canvas-wrapper">
+        <canvas id="eidCardCanvas"></canvas>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+  <script src="script_en.js"></script>
+</body>
 </html>
