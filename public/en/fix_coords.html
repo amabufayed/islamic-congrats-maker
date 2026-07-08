@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محرر إحداثيات البطاقات</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: 'Cairo', sans-serif; 
+            background: #0f0f1a; 
+            color: #e0e0f0; 
+            min-height: 100vh;
+            padding: 20px;
+        }
+        h1 { 
+            text-align: center; 
+            color: #f0c040; 
+            font-size: 1.6em; 
+            margin-bottom: 16px; 
+            letter-spacing: 1px;
+        }
+        .layout {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+        /* Left panel: template list */
+        .sidebar {
+            width: 220px;
+            flex-shrink: 0;
+            background: #1a1a2e;
+            border-radius: 12px;
+            overflow: hidden;
+            position: sticky;
+            top: 20px;
+        }
+        .sidebar-title {
+            background: #f0c040;
+            color: #0f0f1a;
+            font-weight: bold;
+            padding: 10px 14px;
+            font-size: 0.95em;
+        }
+        .tpl-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            background: none;
+            border: none;
+            border-bottom: 1px solid #2a2a44;
+            color: #c0c0d0;
+            padding: 10px 14px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.88em;
+            text-align: right;
+            transition: background 0.2s;
+        }
+        .tpl-btn:hover { background: #2a2a44; color: #fff; }
+        .tpl-btn.active { background: #2d2d66; color: #f0c040; font-weight: bold; }
+        .badge { 
+            background: #dc2626; color: #fff; 
+            font-size: 10px; font-weight: bold;
+            padding: 1px 6px; border-radius: 20px;
+        }
+
+        /* Main area */
+        .main { flex: 1; min-width: 0; }
+
+        /* Canvas + controls */
+        .editor-row {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+        .canvas-wrap {
+            position: relative;
+            flex-shrink: 0;
+            background: #1a1a2e;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #2d2d66;
+        }
+        #previewCanvas {
+            display: block;
+            cursor: crosshair;
+            max-width: 360px;
+            width: 360px;
+            height: auto;
+        }
+        .canvas-hint {
+            background: rgba(0,0,0,0.7);
+            color: #f0c040;
+            font-size: 11px;
+            padding: 5px 10px;
+            text-align: center;
+        }
+
+        /* Controls panel */
+        .controls {
+            background: #1a1a2e;
+            border-radius: 12px;
+            padding: 16px;
+            min-width: 280px;
+            flex: 1;
+        }
+        .section-title {
+            color: #f0c040;
+            font-size: 0.9em;
+            font-weight: bold;
+            margin: 12px 0 6px;
+            border-bottom: 1px solid #2d2d66;
+            padding-bottom: 4px;
+        }
+        .section-title:first-child { margin-top: 0; }
+        .ctrl-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 6px 0;
+        }
+        .ctrl-row label {
+            width: 80px;
+            font-size: 0.83em;
+            color: #b0b0c8;
+            flex-shrink: 0;
+        }
+        .ctrl-row input[type="number"],
+        .ctrl-row input[type="text"] {
+            background: #0f0f1a;
+            border: 1px solid #3a3a60;
+            color: #e0e0f0;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.9em;
+            width: 80px;
+        }
+        .ctrl-row input[type="color"] {
+            width: 40px;
+            height: 30px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            background: none;
+        }
+        .ctrl-row input[type="range"] {
+            flex: 1;
+            accent-color: #f0c040;
+        }
+        .value-badge {
+            background: #2d2d66;
+            color: #f0c040;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            min-width: 36px;
+            text-align: center;
+        }
+        select {
+            background: #0f0f1a;
+            border: 1px solid #3a3a60;
+            color: #e0e0f0;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.9em;
+            flex: 1;
+        }
+
+        /* Output */
+        .output-box {
+            margin-top: 16px;
+            background: #1a1a2e;
+            border-radius: 12px;
+            padding: 14px;
+        }
+        .output-box h3 {
+            color: #f0c040;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+        }
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            background: #0f0f1a;
+            color: #a0f0a0;
+            border: 1px solid #2d2d66;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 12px;
+            padding: 10px;
+            resize: vertical;
+        }
+        .copy-btn {
+            margin-top: 8px;
+            background: linear-gradient(135deg, #f0c040, #e0a020);
+            color: #0f0f1a;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+        .copy-btn:hover { opacity: 0.9; }
+
+        /* Crosshair position info */
+        #coordsDisplay {
+            text-align: center;
+            font-size: 12px;
+            color: #0f0;
+            padding: 4px;
+            background: #0a0a15;
+        }
+
+        @media (max-width: 700px) {
+            .sidebar { width: 100%; position: static; }
+            .editor-row { flex-direction: column; }
+            #previewCanvas { width: 100%; max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+<h1>🎨 محرر إحداثيات البطاقات</h1>
+<div class="layout">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-title">القوالب الجديدة</div>
+        <div id="tplList"></div>
+    </div>
+
+    <!-- Main -->
+    <div class="main">
+        <div class="editor-row">
+            <!-- Canvas -->
+            <div class="canvas-wrap">
+                <canvas id="previewCanvas" width="360" height="640"></canvas>
+                <div id="coordsDisplay">انقر على الصورة لتحديد موضع النص</div>
+                <div class="canvas-hint">🔴 دائرة حمراء = موضع الصورة | 🟡 خط أصفر = موضع النص</div>
+            </div>
+
+            <!-- Controls -->
+            <div class="controls">
+                <div class="section-title">📸 إحداثيات الصورة</div>
+                <div class="ctrl-row">
+                    <label>X (مركز):</label>
+                    <input type="number" id="imgX" value="540" min="0" max="1080">
+                </div>
+                <div class="ctrl-row">
+                    <label>Y (مركز):</label>
+                    <input type="number" id="imgY" value="450" min="0" max="1920">
+                </div>
+                <div class="ctrl-row">
+                    <label>نصف القطر:</label>
+                    <input type="number" id="imgR" value="250" min="50" max="600">
+                </div>
+
+                <div class="section-title">✏️ إحداثيات النص</div>
+                <div class="ctrl-row">
+                    <label>X (نص):</label>
+                    <input type="number" id="txtX" value="540" min="0" max="1080">
+                </div>
+                <div class="ctrl-row">
+                    <label>Y (نص):</label>
+                    <input type="number" id="txtY" value="1500" min="0" max="1920">
+                </div>
+
+                <div class="section-title">🎨 مظهر النص</div>
+                <div class="ctrl-row">
+                    <label>اللون:</label>
+                    <input type="color" id="txtColor" value="#ffffff">
+                    <input type="text" id="txtColorHex" value="#ffffff" style="width:90px;">
+                </div>
+                <div class="ctrl-row">
+                    <label>الحجم:</label>
+                    <input type="range" id="txtSize" min="20" max="100" value="45">
+                    <span class="value-badge" id="txtSizeVal">45</span>
+                </div>
+                <div class="ctrl-row">
+                    <label>الخط:</label>
+                    <select id="txtFont">
+                        <option value="Cairo">Cairo</option>
+                        <option value="Aref Ruqaa">Aref Ruqaa</option>
+                        <option value="Arial">Arial</option>
+                    </select>
+                    <select id="txtWeight">
+                        <option value="bold">Bold</option>
+                        <option value="900">900 (ExtraBold)</option>
+                        <option value="400">400 (Regular)</option>
+                    </select>
+                </div>
+                <div class="ctrl-row">
+                    <label>نص تجريبي:</label>
+                    <input type="text" id="sampleText" value="أحمد محمد" style="width:150px;">
+                </div>
+
+                <button class="copy-btn" onclick="redraw()" style="margin-top:12px;">🔄 تحديث المعاينة</button>
+            </div>
+        </div>
+
+        <!-- Output -->
+        <div class="output-box">
+            <h3>📋 الكود الجاهز للنسخ</h3>
+            <textarea id="outputCode" readonly></textarea>
+            <br>
+            <button class="copy-btn" onclick="copyOutput()">📋 نسخ الكود</button>
+            <button class="copy-btn" onclick="generateAll()" style="margin-right:8px; background: linear-gradient(135deg, #4CAF50, #2e7d32); color: #fff;">📦 عرض كل القوالب</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const templates = [
+    { id:'ram4', name:'رمضان 4',   file:'../ramadan_4.png',  isNew:true,  circle:{x:540,y:450,r:250},  textX:540, textY:1500, textColor:'#ffffff', fontSize:45, font:'Cairo', weight:'bold' },
+    { id:'ram5', name:'رمضان 5',   file:'../ramadan_5.png',  isNew:true,  circle:{x:678,y:480,r:288},  textX:678, textY:1500, textColor:'#ffffff', fontSize:45, font:'Cairo', weight:'bold' },
+    { id:'ram6', name:'رمضان 6',   file:'../ramadan_6.png',  isNew:true,  circle:{x:540,y:559,r:260},  textX:540, textY:1500, textColor:'#ffffff', fontSize:45, font:'Cairo', weight:'bold' },
+    { id:'ef4',  name:'عيد الفطر 4', file:'../eid_fitr_4.png', isNew:true, circle:{x:540,y:371,r:313},  textX:540, textY:1500, textColor:'#ffffff', fontSize:48, font:'Cairo', weight:'bold' },
+    { id:'ef5',  name:'عيد الفطر 5', file:'../eid_fitr_5.png', isNew:true, circle:{x:540,y:399,r:307},  textX:540, textY:1500, textColor:'#ffffff', fontSize:48, font:'Cairo', weight:'bold' },
+    { id:'ef6',  name:'عيد الفطر 6', file:'../eid_fitr_6.png', isNew:true, circle:{x:540,y:432,r:317},  textX:540, textY:1500, textColor:'#ffffff', fontSize:48, font:'Cairo', weight:'bold' },
+    { id:'ea4',  name:'عيد الأضحى 4', file:'../eid_adha_4.png', isNew:true, circle:{x:540,y:355,r:299}, textX:540, textY:1430, textColor:'#ffffff', fontSize:55, font:'Cairo', weight:'bold' },
+    { id:'ea5',  name:'عيد الأضحى 5', file:'../eid_adha_5.png', isNew:true, circle:{x:540,y:355,r:299}, textX:540, textY:1500, textColor:'#ffffff', fontSize:55, font:'Cairo', weight:'bold' },
+    { id:'ea6',  name:'عيد الأضحى 6', file:'../eid_adha_6.png', isNew:true, circle:{x:540,y:561,r:261}, textX:540, textY:1500, textColor:'#ffffff', fontSize:55, font:'Cairo', weight:'bold' },
+];
+
+let activeTpl = templates[0];
+const canvas = document.getElementById('previewCanvas');
+const ctx = canvas.getContext('2d');
+let loadedImg = null;
+let scale = 1;
+
+// Build sidebar list
+const list = document.getElementById('tplList');
+templates.forEach((t, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'tpl-btn' + (i === 0 ? ' active' : '');
+    btn.innerHTML = t.name + (t.isNew ? ' <span class="badge">جديد</span>' : '');
+    btn.onclick = () => {
+        document.querySelectorAll('.tpl-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeTpl = t;
+        loadTemplate(t);
+    };
+    list.appendChild(btn);
+});
+
+function loadTemplate(t) {
+    // Sync controls from template
+    document.getElementById('imgX').value = t.circle.x;
+    document.getElementById('imgY').value = t.circle.y;
+    document.getElementById('imgR').value = t.circle.r;
+    document.getElementById('txtX').value = t.textX;
+    document.getElementById('txtY').value = t.textY;
+    document.getElementById('txtColor').value = t.textColor;
+    document.getElementById('txtColorHex').value = t.textColor;
+    document.getElementById('txtSize').value = t.fontSize;
+    document.getElementById('txtSizeVal').textContent = t.fontSize;
+    document.getElementById('txtFont').value = t.font;
+    document.getElementById('txtWeight').value = t.weight;
+
+    loadedImg = null;
+    const img = new Image();
+    img.onload = () => {
+        loadedImg = img;
+        canvas.width = 360;
+        canvas.height = Math.round(img.naturalHeight * (360 / img.naturalWidth));
+        scale = 360 / img.naturalWidth;
+        redraw();
+    };
+    img.src = t.file;
+}
+
+function readControls() {
+    activeTpl.circle.x = parseInt(document.getElementById('imgX').value) || activeTpl.circle.x;
+    activeTpl.circle.y = parseInt(document.getElementById('imgY').value) || activeTpl.circle.y;
+    activeTpl.circle.r = parseInt(document.getElementById('imgR').value) || activeTpl.circle.r;
+    activeTpl.textX = parseInt(document.getElementById('txtX').value) || activeTpl.textX;
+    activeTpl.textY = parseInt(document.getElementById('txtY').value) || activeTpl.textY;
+    activeTpl.textColor = document.getElementById('txtColor').value;
+    activeTpl.fontSize = parseInt(document.getElementById('txtSize').value) || activeTpl.fontSize;
+    activeTpl.font = document.getElementById('txtFont').value;
+    activeTpl.weight = document.getElementById('txtWeight').value;
+    document.getElementById('txtSizeVal').textContent = activeTpl.fontSize;
+    document.getElementById('txtColorHex').value = activeTpl.textColor;
+}
+
+function redraw() {
+    readControls();
+    if (!loadedImg) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(loadedImg, 0, 0, canvas.width, canvas.height);
+
+    const t = activeTpl;
+    // Circle overlay
+    ctx.save();
+    ctx.strokeStyle = '#ff3333';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(t.circle.x * scale, t.circle.y * scale, t.circle.r * scale, 0, Math.PI*2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Text Y line
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,220,0,0.7)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([8, 5]);
+    ctx.beginPath();
+    ctx.moveTo(0, t.textY * scale);
+    ctx.lineTo(canvas.width, t.textY * scale);
+    ctx.stroke();
+    ctx.restore();
+
+    // Sample name text
+    const sampleText = document.getElementById('sampleText').value || 'أحمد محمد';
+    const fontDef = `${t.weight} ${Math.round(t.fontSize * scale)}px "${t.font}"`;
+    ctx.save();
+    ctx.font = fontDef;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    // Shadow for readability
+    ctx.shadowColor = 'rgba(0,0,0,0.6)';
+    ctx.shadowBlur = 4;
+    ctx.fillStyle = t.textColor;
+    ctx.fillText(sampleText, t.textX * scale, t.textY * scale);
+    ctx.restore();
+
+    updateOutput();
+}
+
+canvas.addEventListener('click', e => {
+    const rect = canvas.getBoundingClientRect();
+    const cx = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const cy = (e.clientY - rect.top) * (canvas.height / rect.height);
+    const realX = Math.round(cx / scale);
+    const realY = Math.round(cy / scale);
+
+    // Right click → update circle center, left click → update text position
+    document.getElementById('txtX').value = realX;
+    document.getElementById('txtY').value = realY;
+    activeTpl.textX = realX;
+    activeTpl.textY = realY;
+    document.getElementById('coordsDisplay').textContent = `النقر: x=${realX}, y=${realY} (النص محدث)`;
+    redraw();
+});
+
+canvas.addEventListener('contextmenu', e => {
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const cx = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const cy = (e.clientY - rect.top) * (canvas.height / rect.height);
+    const realX = Math.round(cx / scale);
+    const realY = Math.round(cy / scale);
+    document.getElementById('imgX').value = realX;
+    document.getElementById('imgY').value = realY;
+    activeTpl.circle.x = realX;
+    activeTpl.circle.y = realY;
+    document.getElementById('coordsDisplay').textContent = `كليك يمين: x=${realX}, y=${realY} (مركز الدائرة محدث)`;
+    redraw();
+});
+
+canvas.addEventListener('mousemove', e => {
+    const rect = canvas.getBoundingClientRect();
+    const cx = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const cy = (e.clientY - rect.top) * (canvas.height / rect.height);
+    const realX = Math.round(cx / scale);
+    const realY = Math.round(cy / scale);
+    document.getElementById('coordsDisplay').textContent = `موضع الماوس: x=${realX}, y=${realY}`;
+});
+
+// Live update on any control change
+document.querySelectorAll('input, select').forEach(el => {
+    el.addEventListener('input', () => {
+        if (el.id === 'txtColor') {
+            document.getElementById('txtColorHex').value = el.value;
+            activeTpl.textColor = el.value;
+        }
+        if (el.id === 'txtColorHex') {
+            if (/^#[0-9a-fA-F]{6}$/.test(el.value)) {
+                document.getElementById('txtColor').value = el.value;
+                activeTpl.textColor = el.value;
+            }
+        }
+        redraw();
+    });
+});
+
+function updateOutput() {
+    const t = activeTpl;
+    const fontStr = `${t.weight} ${t.fontSize}px "${t.font}"`;
+    const code = `// ${t.name}\n{ name: '${t.name}', file: '${t.file.replace('../', '')}', isNew: true,\n  userImageCircle: { x: ${t.circle.x}, y: ${t.circle.y}, radius: ${t.circle.r} },\n  userNameText: { x: ${t.textX}, y: ${t.textY}, font: '${fontStr}', color: '${t.textColor}' } }`;
+    document.getElementById('outputCode').value = code;
+}
+
+function copyOutput() {
+    const ta = document.getElementById('outputCode');
+    ta.select();
+    document.execCommand('copy');
+    alert('تم النسخ!');
+}
+
+function generateAll() {
+    let all = '// === كل القوالب الجديدة ===\n\n';
+    templates.forEach(t => {
+        const fontStr = `${t.weight} ${t.fontSize}px "${t.font}"`;
+        all += `{ name: '${t.name}', file: '${t.file.replace('../','')}', isNew: true, userImageCircle: { x: ${t.circle.x}, y: ${t.circle.y}, radius: ${t.circle.r} }, userNameText: { x: ${t.textX}, y: ${t.textY}, font: '${fontStr}', color: '${t.textColor}' } },\n`;
+    });
+    document.getElementById('outputCode').value = all;
+}
+
+// Init
+loadTemplate(templates[0]);
+</script>
+</body>
+</html>
