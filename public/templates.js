@@ -41,14 +41,22 @@
         return img && img.naturalWidth ? { img, size, base, w, h } : null;
     }
 
-    function loadArt() {
-        return Promise.all(Object.values(window.CARD_ART || {}).map(([file]) => {
-            if (!images[file]) {
-                images[file] = new Image();
-                images[file].src = `art/${file}`;
-            }
-            return images[file].decode().catch(() => { });
-        }));
+    // تُحمَّل عبارات المناسبة المطلوبة فقط (أو كلها إن لم تُحدَّد)
+    function loadArt(event) {
+        const t = event && TEXTS.ar[event];
+        const wanted = t && [t.a, t.b, `${t.a} ${t.b}`, t.kicker, t.sub, TEXTS.ar.from];
+        return Promise.all(Object.entries(window.CARD_ART || {})
+            .filter(([key]) => !wanted || wanted.includes(key.slice(key.indexOf('|') + 1)))
+            .map(([, [file]]) => {
+                const img = images[file] || (images[file] = new Image());
+                // complete مع وجود src يعني انتهى التحميل، بنجاح أو بفشل
+                if (img.src && img.complete) return null;
+                return new Promise(resolve => {
+                    img.addEventListener('load', resolve, { once: true });
+                    img.addEventListener('error', resolve, { once: true });
+                    if (!img.src) img.src = `art/${file}`;
+                });
+            }));
     }
 
     // تلوين الصورة البيضاء بلون أو تدرج مع الحفاظ على إحداثيات البطاقة
@@ -606,17 +614,81 @@
         { draw: gallery, ar: 'المحراب الفاخر', en: 'Fine Arch' }
     ];
 
-    // تصاميم الصور الجاهزة: دائرة للصورة ثم الاسم
-    function raster(c, bg, background, photo, name) {
+    // ألوان ميدالية كل قالب جاهز عند اختيار "بدون صورة": [أعلى، أسفل، الزخرفة]
+    // ramadan_4 غير مذكور لأن دائرته تحتوي رسمة أصلاً
+    const EMBLEMS = {
+        ramadan_1: ['#85565a', '#553337', '#f3e2c2'],
+        ramadan_2: ['#3f5a4f', '#273c34', '#e0b35c'],
+        ramadan_3: ['#26367f', '#0b0f3a', '#bfe0ff'],
+        ramadan_5: ['#27486a', '#132a44', '#e2b366'],
+        ramadan_6: ['#8a6536', '#5a3f20', '#f6e7c6'],
+        eid_fitr_1: ['#35416b', '#1e2647', '#e8b93d'],
+        eid_fitr_2: ['#2c5f86', '#1d3557', '#e2b65c'],
+        eid_fitr_3: ['#c9a04a', '#94701f', '#fff6de'],
+        eid_fitr_4: ['#3a7fb0', '#2c4a86', '#eef6fb'],
+        eid_fitr_5: ['#17706c', '#0a3a3a', '#f2e6c4'],
+        eid_fitr_6: ['#52704f', '#2f432f', '#e5bf6a'],
+        eid_adha_1: ['#1d7a80', '#0f4f56', '#e8c98f'],
+        eid_adha_2: ['#2f4160', '#1a2438', '#d9a56a'],
+        eid_adha_3: ['#5d4b45', '#332825', '#d3b280'],
+        eid_adha_4: ['#d9a45b', '#a06a2a', '#fff4dd'],
+        eid_adha_5: ['#35507a', '#1f6f78', '#f0e6cf'],
+        eid_adha_6: ['#1f4a3a', '#0e2a22', '#e4bf72']
+    };
+
+    function emblem(c, bg, event) {
+        const colors = EMBLEMS[bg.file.replace(/(_en)?\.\w+$/, '')];
+        if (!colors) return;
+        const [top, bottom, accent] = colors;
+        const { x, y, radius: r } = bg.userImageCircle;
+
+        c.save();
+        c.beginPath();
+        c.arc(x, y, r, 0, Math.PI * 2);
+        c.clip();
+        c.fillStyle = linear(c, x, y - r, x, y + r, [top, bottom]);
+        c.fillRect(x - r, y - r, r * 2, r * 2);
+
+        c.strokeStyle = accent;
+        c.lineWidth = 2;
+        c.globalAlpha = 0.13;
+        const step = r / 3.5;
+        for (let dy = -r; dy <= r; dy += step) {
+            for (let dx = -r; dx <= r; dx += step) {
+                starPath(c, x + dx, y + dy, step / 2, step * 0.35);
+                c.stroke();
+            }
+        }
+
+        // قرص هادئ خلف الرمز ثم حلقات ونجمة هندسية
+        c.globalAlpha = 1;
+        c.fillStyle = bottom;
+        c.beginPath();
+        c.arc(x, y, r * 0.66, 0, Math.PI * 2);
+        c.fill();
+        c.globalAlpha = 0.75;
+        starPath(c, x, y, r * 0.84, r * 0.7, 16);
+        c.stroke();
+        [0.92, 0.6].forEach(k => {
+            c.beginPath();
+            c.arc(x, y, r * k, 0, Math.PI * 2);
+            c.stroke();
+        });
+        c.globalAlpha = 1;
+        motif(c, event, x, y, r * 0.4, accent, accent);
+        c.restore();
+    }
+
+    // تصاميم الصور الجاهزة: دائرة للصورة (أو ميدالية بدون صورة) ثم الاسم
+    function raster(c, bg, background, { event, mode, photo, name, preview }) {
         c.drawImage(background, 0, 0);
+        if (mode === 'text') emblem(c, bg, event);
         const { x, y, radius } = bg.userImageCircle;
-        if (photo) {
-            c.save();
+        // قبل رفع الصورة يظهر في المعاينة ظل توضيحي بدل الدائرة الفارغة
+        if (mode === 'photo' && (photo || preview)) {
             c.beginPath();
             c.arc(x, y, radius, 0, Math.PI * 2);
-            c.clip();
-            drawPhoto(c, photo, x - radius, y - radius, radius * 2, radius * 2);
-            c.restore();
+            framed(c, { photo }, x - radius, y - radius, radius * 2, radius * 2);
         }
         if (name) {
             c.save();
@@ -634,11 +706,13 @@
         },
 
         // الخطوط يجب أن تُحمّل قبل الرسم وإلا استبدلها المتصفح بخط آخر
-        ready(lang) {
+        ready(lang, event) {
             const sample = lang === 'ar' ? 'عيد مبارك رمضان' : 'Eid Mubarak';
             const faces = [...Object.values(FONTS[lang]), ['700', 'Cairo']];
             const fonts = Promise.all(faces.map(([weight, family]) => document.fonts.load(`${weight} 60px "${family}"`, sample))).catch(() => { });
-            return lang === 'ar' ? Promise.all([fonts, loadArt()]) : fonts;
+            // خط بطيء من الشبكة لا يُبقي البطاقة فارغة
+            const limited = Promise.race([fonts, new Promise(resolve => setTimeout(resolve, 4000))]);
+            return lang === 'ar' ? Promise.all([limited, loadArt(event)]) : limited;
         },
 
         render(canvas, { bg, event, lang, mode, name, photo, background, preview }) {
@@ -646,7 +720,7 @@
             const size = bg.draw ? [W, H] : [background.naturalWidth, background.naturalHeight];
             if (canvas.width !== size[0] || canvas.height !== size[1]) [canvas.width, canvas.height] = size;
             c.clearRect(0, 0, canvas.width, canvas.height);
-            if (!bg.draw) return raster(c, bg, background, photo, name);
+            if (!bg.draw) return raster(c, bg, background, { event, mode, photo, name, preview });
 
             const t = TEXTS[lang];
             bg.draw(c, {

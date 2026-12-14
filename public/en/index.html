@@ -1,148 +1,98 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Greeting Cards - Ramadan & Eid | Design Your Card Free</title>
-    <meta name="description" content="Design a free Ramadan or Eid greeting card with your photo. Choose from beautiful templates and add your name.">
-    <link rel="stylesheet" href="style_en.css">
-    <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;600;700;800&family=Amiri:wght@700&family=Reem+Kufi:wght@700&family=Playfair+Display:ital,wght@0,700;1,700&family=Cairo:wght@400;600;700;900&family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" />
-    <link rel="icon" href="../images/favicon.png">
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Greeting Cards - Ramadan & Eid | Design Your Card Free</title>
+  <meta name="description" content="Design a free Ramadan or Eid greeting card, with or without your photo, then download or share it.">
+  <link rel="icon" href="../images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;600;700;800&family=Amiri:wght@700&family=Reem+Kufi:wght@700&family=Playfair+Display:ital,wght@0,700;1,700&family=Cairo:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
+  <link rel="stylesheet" href="../style.css?v=3">
 </head>
-
-<body>
-  <!-- Header -->
+<body data-event="ramadan">
   <header class="site-header">
-    <a href="https://ahmed-abufayed.web.app/" target="_blank" class="header-brand">
-      <span class="brand-icon">🎨</span>
-      <div class="brand-text-wrap">
-        <span class="brand-title">Greeting Cards</span>
-        <span class="brand-sub">by Ahmed Abu Fayed</span>
-      </div>
+    <a href="https://ahmed-abufayed.web.app/" target="_blank" rel="noopener" class="brand">
+      <img src="../images/favicon.png" alt="" width="36" height="36">
+      <span><strong>Greeting Cards</strong><small>by Ahmed Abu Fayed</small></span>
     </a>
-    <div class="header-actions">
-      <a href="../index.html" class="language-switch">🌐 عربي</a>
-      <button class="dark-mode-toggle" aria-label="Toggle theme"></button>
-    </div>
+    <nav>
+      <a href="../index.html" class="chip">عربي</a>
+      <button type="button" id="themeToggle" class="chip theme" aria-label="Toggle theme"></button>
+    </nav>
   </header>
 
-  <!-- App -->
-  <main class="app-layout">
-
-    <!-- Controls Panel -->
-    <aside class="controls-panel">
-      <div class="panel-hero">
-        <h1>Design Your Card</h1>
-        <p>Pick a template and add your personal touch</p>
-      </div>
-
-      <!-- Event Tabs -->
-      <div class="event-tabs">
-        <button id="ramadanBtn" class="event-tab event-btn active">
-          <span class="tab-icon">🌙</span>
-          <span class="tab-label">Ramadan</span>
-        </button>
-        <button id="eidFitrBtn" class="event-tab event-btn">
-          <span class="tab-icon">⭐</span>
-          <span class="tab-label">Eid Al-Fitr</span>
-        </button>
-        <button id="eidAdhaBtn" class="event-tab event-btn">
-          <span class="tab-icon">🐑</span>
-          <span class="tab-label">Eid Al-Adha</span>
-        </button>
-      </div>
-
-      <!-- Template Selector -->
-      <div class="form-group">
-        <label class="field-label">Choose Template</label>
-        <select id="backgroundSelect" style="display: none;"></select>
-        <div id="customSelectContainer" class="custom-select-container">
-          <div id="customSelectTrigger" class="custom-select-trigger">
-            <span id="customSelectValue">Select a greeting template...</span>
-            <span class="custom-select-arrow">▾</span>
-          </div>
-          <div id="customSelectOptions" class="custom-select-options"></div>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <span class="field-label">Card Type</span>
-        <div class="mode-toggle">
-          <button type="button" class="mode-btn active" data-mode="photo" aria-pressed="true">🖼️ With Photo</button>
-          <button type="button" class="mode-btn" data-mode="text" aria-pressed="false">✍️ No Photo</button>
-        </div>
-      </div>
-
-      <!-- Name Input -->
-      <div class="form-group">
-        <label class="field-label" for="name">Name <span class="required-star">*</span></label>
-        <input type="text" id="name" placeholder="Enter your name here" required>
-      </div>
-
-      <!-- Image Upload -->
-      <div class="form-group" id="photoGroup">
-        <label class="field-label">Profile Photo <span class="required-star">*</span></label>
-        <div class="image-upload-wrapper">
-          <button type="button" id="uploadButton" class="upload-btn">
-            <span class="upload-icon-wrap">📷</span>
-            <div class="upload-text-wrap">
-              <span class="upload-text">Choose a photo from your device</span>
-              <span class="file-name"></span>
-            </div>
-          </button>
-          <input type="file" id="imageUpload" accept="image/*" style="display: none;">
-
-          <!-- Crop Modal -->
-          <div class="crop-modal" id="cropModal">
-            <div class="crop-container">
-              <img id="imageToCrop" src="" alt="Image to crop">
-              <div class="crop-actions">
-                <button id="cancelCrop" type="button">Cancel</button>
-                <button id="confirmCrop" type="button">Confirm Crop</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Progress Bar -->
-      <div class="progress-container" id="progressContainer" style="display: none;">
-        <div class="progress-bar">
-          <div class="progress-fill" id="progressFill"></div>
-          <span class="progress-text">Creating your card... 0%</span>
-        </div>
-      </div>
-
-      <!-- Generate Button -->
-      <button id="generateCardBtn" class="btn-generate">
-        <span class="btn-shine"></span>
-        <span class="btn-content">✨ Generate Card</span>
-      </button>
-
-      <!-- Action Buttons -->
-      <div class="action-buttons">
-        <a id="downloadBtn" download="eid_greeting_card.png" class="btn-action btn-download" style="display: none;">⬇ Download Card</a>
-        <button id="shareBtn" class="btn-action btn-share" style="display: none;">↗ Share</button>
-      </div>
-    </aside>
-
-    <!-- Preview Panel -->
-    <section class="preview-panel">
-      <div class="preview-header">
-        <h2>Card Preview</h2>
-        <span class="live-badge">● Live</span>
-      </div>
-      <div class="canvas-wrapper">
-        <canvas id="eidCardCanvas"></canvas>
+  <main class="studio">
+    <section class="card-box occasion">
+      <h1>Your card in a minute</h1>
+      <p class="lead">Pick a design, type your name, then download.</p>
+      <h2><b>1</b>Occasion</h2>
+      <div class="events">
+        <button type="button" data-event="ramadan" aria-pressed="true"><span>🌙</span>Ramadan</button>
+        <button type="button" data-event="eidFitr" aria-pressed="false"><span>✨</span>Eid al-Fitr</button>
+        <button type="button" data-event="eidAdha" aria-pressed="false"><span>🕋</span>Eid al-Adha</button>
       </div>
     </section>
 
+    <section class="stage" aria-label="Card preview">
+      <div class="frame">
+        <canvas id="card" width="1080" height="1920" role="img" aria-label="Card preview"></canvas>
+        <button type="button" id="prevDesign" class="arrow prev" aria-label="Previous design"></button>
+        <button type="button" id="nextDesign" class="arrow next" aria-label="Next design"></button>
+      </div>
+      <div class="actions">
+        <button type="button" id="downloadBtn" class="btn primary">⬇ Download card</button>
+        <button type="button" id="shareBtn" class="btn">↗ Share</button>
+      </div>
+    </section>
+
+    <section class="card-box designs">
+      <h2><b>2</b>Design</h2>
+      <div class="segmented">
+        <button type="button" data-mode="photo" aria-pressed="true">With photo</button>
+        <button type="button" data-mode="text" aria-pressed="false">No photo</button>
+      </div>
+      <div id="gallery" class="gallery"></div>
+    </section>
+
+    <section class="card-box details">
+      <h2><b>3</b>Your details</h2>
+      <label for="name">Your name</label>
+      <input type="text" id="name" maxlength="40" autocomplete="name" placeholder="e.g. Ahmed">
+
+      <div id="photoField">
+        <span class="label">Your photo</span>
+        <button type="button" id="dropzone" class="dropzone">
+          <canvas id="photoThumb" width="96" height="96"></canvas>
+          <span class="empty"><strong>Tap to choose a photo</strong><small>or drag it here</small></span>
+          <span class="full"><strong>Change photo</strong></span>
+        </button>
+        <div id="photoActions" class="photo-actions" hidden>
+          <button type="button" id="recrop">Adjust crop</button>
+          <button type="button" id="removePhoto">Remove photo</button>
+        </div>
+        <input type="file" id="imageUpload" accept="image/*" hidden>
+      </div>
+      <p id="error" class="error" role="alert"></p>
+    </section>
   </main>
 
+  <div class="crop-modal" id="cropModal">
+    <div class="crop-container">
+      <p>Frame your face inside the square</p>
+      <div class="crop-area"><img id="imageToCrop" alt=""></div>
+      <div class="crop-actions">
+        <button type="button" id="cancelCrop" class="btn">Cancel</button>
+        <button type="button" id="confirmCrop" class="btn primary">Use photo</button>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
-  <script src="../templates.js"></script>
-  <script src="script_en.js"></script>
+  <script src="../templates.js?v=3"></script>
+  <script src="../app.js?v=3"></script>
 </body>
 </html>
