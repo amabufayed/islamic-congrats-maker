@@ -21,7 +21,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const fileNameSpan = uploadButton.querySelector('.file-name');
 
     let cropper = null;
-    let croppedImageBlob = null;
+    let userPhoto = null; // { img, focus }
+    let cardMode = 'photo';
+    const LANG = 'ar';
 
     // --- رجعتها زي ما كانت بالضبط كما طلبت ---
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycby3QmQxCOgse-DaAVldDGjdVMgHwHoY-aVRZNJ8h6TpPyVFLevB5tbdflp1i58PMzlV9Q/exec';
@@ -78,19 +80,38 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    // التصاميم الاحترافية أولاً في كل مناسبة، ثم قوالب الصور
+    Object.values(cardConfigs).forEach(cfg => cfg.backgrounds.unshift(...CardTemplates.list(LANG)));
+
     let currentBackground = 'ramadan';
     let currentBackgroundIndex = 0;
     const cardBackgroundImage = new Image();
 
-    eidCardCanvas.width = 422;
-    eidCardCanvas.height = 750;
+    eidCardCanvas.width = 1080;
+    eidCardCanvas.height = 1920;
 
-    const drawInitialBackground = () => {
-        if (cardBackgroundImage.complete && cardBackgroundImage.naturalWidth > 0) {
-            eidCardCanvas.width = cardBackgroundImage.naturalWidth;
-            eidCardCanvas.height = cardBackgroundImage.naturalHeight;
-            ctx.drawImage(cardBackgroundImage, 0, 0, eidCardCanvas.width, eidCardCanvas.height);
-        }
+    const currentTemplate = () => cardConfigs[currentBackground].backgrounds[currentBackgroundIndex];
+    const isReady = () => !!currentTemplate().draw || (cardBackgroundImage.complete && cardBackgroundImage.naturalWidth > 0);
+
+    const renderCard = (preview = true) => {
+        if (!isReady()) return;
+        CardTemplates.render(eidCardCanvas, {
+            bg: currentTemplate(),
+            event: currentBackground,
+            lang: LANG,
+            mode: cardMode,
+            name: nameInput.value.trim(),
+            photo: cardMode === 'photo' ? userPhoto : null,
+            background: cardBackgroundImage,
+            preview
+        });
+    };
+
+    // أي تعديل يُحدّث المعاينة ويُخفي أزرار البطاقة القديمة
+    const refreshPreview = () => {
+        downloadBtn.style.display = 'none';
+        shareBtn.style.display = 'none';
+        CardTemplates.ready(LANG).then(() => renderCard());
     };
 
     const updateBackgroundOptions = () => {
@@ -110,8 +131,8 @@ document.addEventListener('DOMContentLoaded', () => {
             customOptionsContainer.innerHTML = '';
 
             const backgrounds = cardConfigs[currentBackground].backgrounds;
-            const newBgs = backgrounds.filter(bg => bg.isNew);
-            const classicBgs = backgrounds.filter(bg => !bg.isNew);
+            const newBgs = backgrounds.filter(bg => bg.draw);
+            const classicBgs = cardMode === 'photo' ? backgrounds.filter(bg => !bg.draw) : [];
 
             const buildOption = (bg, index) => {
                 const optDiv = document.createElement('div');
@@ -123,7 +144,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 nameSpan.className = 'option-text';
                 nameSpan.textContent = bg.name;
                 optDiv.appendChild(nameSpan);
-                if (bg.isNew) {
+                if (bg.draw) {
                     const badgeSpan = document.createElement('span');
                     badgeSpan.className = 'badge-new';
                     badgeSpan.textContent = 'جديد';
@@ -140,7 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Section header for new templates
                 const newHeader = document.createElement('div');
                 newHeader.className = 'custom-select-section-header';
-                newHeader.innerHTML = '✨ قوالب جديدة';
+                newHeader.innerHTML = '✨ تصاميم احترافية';
                 customOptionsContainer.appendChild(newHeader);
                 newBgs.forEach(bg => {
                     const index = backgrounds.indexOf(bg);
@@ -157,7 +178,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     const classicHeader = document.createElement('div');
                     classicHeader.className = 'custom-select-section-header classic';
-                    classicHeader.innerHTML = '🎨 القوالب الكلاسيكية';
+                    classicHeader.innerHTML = '🎨 القوالب بالصورة';
                     customOptionsContainer.appendChild(classicHeader);
                 }
                 classicBgs.forEach(bg => {
@@ -170,7 +191,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const triggerText = document.getElementById('customSelectValue');
             const currentBg = backgrounds[currentBackgroundIndex];
             if (triggerText) {
-                triggerText.innerHTML = currentBg.isNew
+                triggerText.innerHTML = currentBg.draw
                     ? `<span style="color:#ef4444">✨</span> ${currentBg.name}`
                     : currentBg.name;
             }
@@ -181,13 +202,30 @@ document.addEventListener('DOMContentLoaded', () => {
     const loadBackgroundImage = (type, index = 0) => {
         currentBackground = type;
         currentBackgroundIndex = index;
-        cardBackgroundImage.src = cardConfigs[type].backgrounds[index].file;
+        const bg = currentTemplate();
+        if (bg.file) cardBackgroundImage.src = bg.file;
         document.querySelectorAll('.event-btn').forEach(btn => btn.classList.remove('active'));
         document.getElementById(`${type}Btn`).classList.add('active');
         updateBackgroundOptions();
+        refreshPreview();
     };
 
-    cardBackgroundImage.onload = drawInitialBackground;
+    cardBackgroundImage.onload = refreshPreview;
+    nameInput.addEventListener('input', refreshPreview);
+
+    // ==================== With / without photo ====================
+    const photoGroup = document.getElementById('photoGroup');
+    document.querySelectorAll('.mode-btn').forEach(btn => btn.addEventListener('click', () => {
+        cardMode = btn.dataset.mode;
+        document.querySelectorAll('.mode-btn').forEach(b => {
+            b.classList.toggle('active', b === btn);
+            b.setAttribute('aria-pressed', b === btn);
+        });
+        photoGroup.hidden = cardMode === 'text';
+        // Image templates have an empty photo circle, so they need a photo
+        const keep = cardMode === 'photo' || currentTemplate().draw;
+        loadBackgroundImage(currentBackground, keep ? currentBackgroundIndex : 0);
+    }));
 
     // Toggle custom select dropdown
     const customSelectContainer = document.getElementById('customSelectContainer');
@@ -251,7 +289,8 @@ document.addEventListener('DOMContentLoaded', () => {
         cropModal.style.display = 'none';
         if (cropper) cropper.destroy();
         imageUpload.value = '';
-        croppedImageBlob = null;
+        userPhoto = null;
+        refreshPreview();
         uploadText.textContent = 'اختر صورة من جهازك';
         fileNameSpan.textContent = '';
     });
@@ -259,12 +298,17 @@ document.addEventListener('DOMContentLoaded', () => {
     confirmCrop.addEventListener('click', () => {
         if (!cropper) return;
 
-        cropper.getCroppedCanvas({ width: 1080 }).toBlob((blob) => {
-            croppedImageBlob = blob;
-            cropModal.style.display = 'none';
-            uploadText.textContent = 'تم قص الصورة بنجاح ✓';
-            if (cropper) cropper.destroy();
-        }, 'image/jpeg', 0.95);
+        const focus = cropper.getData(true);
+        const img = new Image();
+        img.onload = () => {
+            userPhoto = { img, focus };
+            refreshPreview();
+        };
+        img.src = imageToCrop.src;
+        cropModal.style.display = 'none';
+        uploadText.textContent = 'تم قص الصورة بنجاح ✓';
+        cropper.destroy();
+        cropper = null;
     });
 
     // ==================== إنشاء البطاقة ====================
@@ -281,7 +325,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        if (!croppedImageBlob && !imageUpload.files[0]) {
+        if (cardMode === 'photo' && !userPhoto) {
             Swal.fire({
                 icon: 'info',
                 title: 'أضف صورتك الشخصية 📸',
@@ -291,7 +335,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        if (!cardBackgroundImage.complete) {
+        if (!isReady()) {
             Swal.fire({
                 icon: 'error',
                 title: 'جاري تهيئة التصميم ⏳',
@@ -310,63 +354,26 @@ document.addEventListener('DOMContentLoaded', () => {
         progressFill.style.width = '20%';
         progressText.textContent = 'جاري معالجة الصورة... 20%';
         generateCardBtn.disabled = true;
-        generateCardBtn.textContent = 'جاري الإنشاء...';
+        generateCardBtn.querySelector('.btn-content').textContent = 'جاري الإنشاء...';
 
         // إرسال الاسم في الخلفية دون تعطيل عملية الإنشاء الفورية
         sendNameToSheet(name);
 
-        try {
-            const finalBlob = croppedImageBlob || imageUpload.files[0];
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                progressFill.style.width = '60%';
-                progressText.textContent = 'جاري دمج وتوليد البطاقة... 60%';
+        CardTemplates.ready(LANG).then(() => {
+            progressFill.style.width = '60%';
+            progressText.textContent = 'جاري دمج وتوليد البطاقة... 60%';
+            renderCard(false);
+            progressFill.style.width = '100%';
+            progressText.textContent = 'تم بنجاح! 🎉';
 
-                const userImg = new Image();
-                userImg.onload = () => {
-                    ctx.drawImage(cardBackgroundImage, 0, 0, eidCardCanvas.width, eidCardCanvas.height);
-
-                    const config = cardConfigs[currentBackground].backgrounds[currentBackgroundIndex];
-
-                    ctx.save();
-                    ctx.beginPath();
-                    ctx.arc(config.userImageCircle.x, config.userImageCircle.y, config.userImageCircle.radius, 0, Math.PI * 2);
-                    ctx.clip();
-
-                    const diameter = config.userImageCircle.radius * 2;
-                    const ratio = userImg.width / userImg.height;
-                    let sw = userImg.width, sh = userImg.height, sx = 0, sy = 0;
-
-                    if (ratio > 1) {
-                        sw = sh = userImg.height;
-                        sx = (userImg.width - sw) / 2;
-                    } else {
-                        sw = sh = userImg.width;
-                        sy = (userImg.height - sh) / 2;
-                    }
-
-                    ctx.drawImage(userImg, sx, sy, sw, sh,
-                        config.userImageCircle.x - config.userImageCircle.radius,
-                        config.userImageCircle.y - config.userImageCircle.radius,
-                        diameter, diameter);
-                    ctx.restore();
-
-                    ctx.fillStyle = config.userNameText.color;
-                    ctx.font = config.userNameText.font;
-                    ctx.textAlign = 'center';
-                    ctx.fillText(name, config.userNameText.x, config.userNameText.y);
-
-                    progressFill.style.width = '100%';
-                    progressText.textContent = 'تم بنجاح! 🎉';
-
-                    setTimeout(() => {
+            setTimeout(() => {
                         progressContainer.style.display = 'none';
                         downloadBtn.href = eidCardCanvas.toDataURL('image/png');
                         downloadBtn.download = `بطاقة_تهنئة_${name}.png`;
                         downloadBtn.style.display = 'block';
                         shareBtn.style.display = 'block';
                         generateCardBtn.disabled = false;
-                        generateCardBtn.textContent = 'إنشاء البطاقة';
+                        generateCardBtn.querySelector('.btn-content').textContent = '✨ إنشاء البطاقة';
 
                         Swal.fire({
                             icon: 'success',
@@ -375,22 +382,18 @@ document.addEventListener('DOMContentLoaded', () => {
                             confirmButtonText: 'رائع! 😍'
                         });
                     }, 300);
-                };
-                userImg.src = e.target.result;
-            };
-
-            reader.readAsDataURL(finalBlob);
-        } catch (err) {
+        }).catch(err => {
+            console.error(err);
             progressContainer.style.display = 'none';
             generateCardBtn.disabled = false;
-            generateCardBtn.textContent = 'إنشاء البطاقة';
+            generateCardBtn.querySelector('.btn-content').textContent = '✨ إنشاء البطاقة';
             Swal.fire({
                 icon: 'error',
                 title: 'عذراً، حدث خطأ ما ⚠️',
                 text: 'لم نتمكن من إتمام العملية، يرجى المحاولة مرة أخرى.',
                 confirmButtonText: 'حسناً'
             });
-        }
+        });
     });
 
     // مشاركة + Dark Mode كما كانت
@@ -425,14 +428,3 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.classList.add('dark-mode');
     }
 });
-
-function closePrivacyBar() {
-    document.getElementById("privacyBar").style.display = "none";
-    localStorage.setItem("privacyAccepted", "true");
-}
-
-window.onload = function () {
-    if (localStorage.getItem("privacyAccepted") === "true") {
-        document.getElementById("privacyBar").style.display = "none";
-    }
-};

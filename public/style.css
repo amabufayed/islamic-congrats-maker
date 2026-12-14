@@ -108,52 +108,6 @@ body.dark-mode::before {
 }
 
 /* ============================
-   PRIVACY BAR
-   ============================ */
-.privacy-bar {
-  position: fixed;
-  bottom: 18px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(10, 8, 25, 0.94);
-  color: #e0d8c8;
-  padding: 12px 20px;
-  border-radius: var(--radius-lg);
-  font-size: 12px;
-  max-width: min(94%, 640px);
-  width: max-content;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  z-index: 9000;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.45);
-  border: 1px solid rgba(212,168,67,0.2);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-}
-
-.privacy-bar button {
-  background: var(--gold);
-  border: none;
-  padding: 7px 18px;
-  border-radius: var(--radius-full);
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 700;
-  font-family: 'Cairo', sans-serif;
-  color: #fff;
-  white-space: nowrap;
-  transition: opacity var(--transition);
-  flex-shrink: 0;
-}
-.privacy-bar button:hover { opacity: 0.85; }
-
-@media (max-width: 600px) {
-  .privacy-bar { flex-direction: column; text-align: center; gap: 10px; width: 92%; }
-  .privacy-bar button { width: 100%; }
-}
-
-/* ============================
    SITE HEADER
    ============================ */
 .site-header {
@@ -1015,4 +969,42 @@ body.dark-mode .swal2-cancel, body.dark-mode .swal2-deny {
   background-color: rgba(13, 11, 30, 0.45) !important;
   backdrop-filter: blur(4px) !important;
   -webkit-backdrop-filter: blur(4px) !important;
+}
+
+/* ============================
+   PHOTO MODE TOGGLE
+   ============================ */
+.form-group[hidden] { display: none; }
+
+.mode-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface-alt);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.mode-btn {
+  padding: 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-3);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.mode-btn.active {
+  background: var(--gold);
+  color: #fff;
+  box-shadow: 0 3px 14px var(--gold-glow);
+}
+
+/* البطاقة كاملة ظاهرة دون تمرير */
+@media (min-width: 961px) {
+  #eidCardCanvas { max-height: calc(100vh - var(--header-h) - 100px); width: auto; }
 }

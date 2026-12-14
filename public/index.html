@@ -6,16 +6,11 @@
     <title>بطاقات التهنئة - رمضان والعيد | صمم بطاقتك مجاناً</title>
     <meta name="description" content="صمم بطاقة تهنئة رمضان أو العيد بصورتك مجاناً. اختر من مجموعة متنوعة من القوالب الجميلة وأضف اسمك وصورتك.">
     <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;600;700;800&family=Amiri:wght@700&family=Reem+Kufi:wght@700&family=Playfair+Display:ital,wght@0,700;1,700&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" />
     <link rel="icon" href="images/favicon.png">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
-
-<div id="privacyBar" class="privacy-bar">
-  <span>نحن نحترم خصوصيتك. لا نجمع بيانات حساسة. قد يتم جمع الاسم فقط لأغراض الإحصائيات.</span>
-  <button onclick="closePrivacyBar()">موافق</button>
-</div>
 
 <body>
   <!-- Header -->
@@ -72,6 +67,14 @@
         </div>
       </div>
 
+      <div class="form-group">
+        <span class="field-label">نوع البطاقة</span>
+        <div class="mode-toggle">
+          <button type="button" class="mode-btn active" data-mode="photo" aria-pressed="true">🖼️ بصورتك</button>
+          <button type="button" class="mode-btn" data-mode="text" aria-pressed="false">✍️ بدون صورة</button>
+        </div>
+      </div>
+
       <!-- Name Input -->
       <div class="form-group">
         <label class="field-label" for="name">الاسم <span class="required-star">*</span></label>
@@ -79,7 +82,7 @@
       </div>
 
       <!-- Image Upload -->
-      <div class="form-group">
+      <div class="form-group" id="photoGroup">
         <label class="field-label">الصورة الشخصية <span class="required-star">*</span></label>
         <div class="image-upload-wrapper">
           <button type="button" id="uploadButton" class="upload-btn">
@@ -139,6 +142,8 @@
   </main>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+  <script src="art.js"></script>
+  <script src="templates.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

@@ -6,16 +6,11 @@
     <title>Greeting Cards - Ramadan & Eid | Design Your Card Free</title>
     <meta name="description" content="Design a free Ramadan or Eid greeting card with your photo. Choose from beautiful templates and add your name.">
     <link rel="stylesheet" href="style_en.css">
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;600;700;800&family=Amiri:wght@700&family=Reem+Kufi:wght@700&family=Playfair+Display:ital,wght@0,700;1,700&family=Cairo:wght@400;600;700;900&family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" />
     <link rel="icon" href="../images/favicon.png">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
-
-<div id="privacyBar" class="privacy-bar">
-  <span>We respect your privacy. We don't collect sensitive data. Names may be collected for statistics only.</span>
-  <button onclick="closePrivacyBar()">Got it</button>
-</div>
 
 <body>
   <!-- Header -->
@@ -72,6 +67,14 @@
         </div>
       </div>
 
+      <div class="form-group">
+        <span class="field-label">Card Type</span>
+        <div class="mode-toggle">
+          <button type="button" class="mode-btn active" data-mode="photo" aria-pressed="true">🖼️ With Photo</button>
+          <button type="button" class="mode-btn" data-mode="text" aria-pressed="false">✍️ No Photo</button>
+        </div>
+      </div>
+
       <!-- Name Input -->
       <div class="form-group">
         <label class="field-label" for="name">Name <span class="required-star">*</span></label>
@@ -79,7 +82,7 @@
       </div>
 
       <!-- Image Upload -->
-      <div class="form-group">
+      <div class="form-group" id="photoGroup">
         <label class="field-label">Profile Photo <span class="required-star">*</span></label>
         <div class="image-upload-wrapper">
           <button type="button" id="uploadButton" class="upload-btn">
@@ -139,6 +142,7 @@
   </main>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+  <script src="../templates.js"></script>
   <script src="script_en.js"></script>
 </body>
 </html>
